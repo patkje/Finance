@@ -105,11 +105,12 @@ def build_universe() -> pd.DataFrame:
     ).rename(columns={"Symbol": "ticker", "GICS Sector": "sector", "Security": "name"})[["ticker", "sector", "name"]])
     sp400 = load_list("sp400", lambda: _wiki_table(
         "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies"))
-    ndx = load_list("nasdaq100", lambda: _wiki_table(
-        "https://en.wikipedia.org/wiki/Nasdaq-100"))
+    # Wikipedia no longer lists Nasdaq-100 members in a table. Most are already in the
+    # S&P 500/400; tickers/extra.csv holds large Nasdaq/US-listed names outside them.
+    extra = pd.read_csv(TICK / "extra.csv")[["ticker", "sector", "name"]]
 
     parts = []
-    for df, idx in ((sp500, "SP500"), (sp400, "SP400"), (ndx, "NDX100")):
+    for df, idx in ((sp500, "SP500"), (sp400, "SP400"), (extra, "EXTRA")):
         d = df.copy()
         d["index"] = idx
         parts.append(d)

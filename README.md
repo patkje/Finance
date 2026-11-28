@@ -3,9 +3,10 @@
 A GitHub Actions job downloads one year of daily prices with yfinance every weekday
 after the US close and writes a screening file for the oversold scanner.
 
-Universe: S&P 500, S&P MidCap 400, Nasdaq 100 (lists refreshed each run, with a
-cached copy in `tickers/` as fallback) and a fixed list of about 37 sector and
-country ETFs set in `fetch.py`.
+Universe: S&P 500 and S&P MidCap 400 (lists refreshed each run, with a cached copy
+in `tickers/` as fallback), large US-listed stocks outside those indices in
+`tickers/extra.csv` (edit by hand), and about 37 sector and country ETFs set in
+`fetch.py`. About 955 tickers in total.
 
 ## Files
 
@@ -44,4 +45,5 @@ Changes are fractions: -0.18 means -18%.
 
 ## Adding tickers
 
-Add ETFs to the `ETFS` list in `fetch.py`. Index members update automatically.
+Add stocks to `tickers/extra.csv` and ETFs to the `ETFS` list in `fetch.py`. S&P index
+members update automatically.
