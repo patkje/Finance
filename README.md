@@ -6,7 +6,7 @@ close and writes a screening file for the oversold scanner, which reads it from 
 **Universe:** about 950 tickers:
 - S&P 500, S&P MidCap 400 and Nasdaq 100, refreshed each run.
 - About 37 sector and country ETFs, listed in `fetch.py`.
-- Anything you add to `tickers/extra.csv`.
+- Large US-listed stocks outside those lists, plus anything you add, in `tickers/extra.csv`.
 
 ## Files
 
@@ -93,7 +93,10 @@ was and `latest_written` is false. Check `as_of_date` before using the data.
 
 ## Adding tickers
 
-- **Any stock or ETF:** add a row to `tickers/extra.csv` with `ticker,sector,type`, for example
-  `PLTR,Information Technology,Stock`. `sector` is optional for stocks; it is then taken from Yahoo.
+- **Any stock:** add a row to `tickers/extra.csv` with `ticker,sector,name`, for example
+  `PLTR,Information Technology,Palantir`. `sector` (GICS name) and `name` are optional; blanks are filled
+  from Yahoo. It already holds large US-listed names outside the S&P lists (ASML, TSM, AZN, …).
+  To add an ETF there, add a fourth column `type` with `ETF` (blank = `Stock`).
+- **Universe overlap:** a ticker that is already in an index list keeps that list's name and sector.
 - **A core ETF:** add it to `ETFS` in `fetch.py`, and optionally to `ETF_BENCHMARK` (default benchmark SPY).
 - **Index members** update automatically.

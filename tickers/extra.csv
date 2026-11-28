@@ -1,4 +1,15 @@
-ticker,sector,type
-# One row per extra ticker. type = Stock or ETF; sector = GICS name (optional).
-# Example:
-# PLTR,Information Technology,Stock
+ticker,sector,name
+ASML,Information Technology,ASML Holding (ADR)
+ARM,Information Technology,Arm Holdings (ADR)
+AZN,Health Care,AstraZeneca (ADR)
+PDD,Consumer Discretionary,PDD Holdings (ADR)
+MELI,Consumer Discretionary,MercadoLibre
+SHOP,Information Technology,Shopify
+CCEP,Consumer Staples,Coca-Cola Europacific Partners
+TEAM,Information Technology,Atlassian
+MSTR,Information Technology,Strategy (MicroStrategy)
+TRI,Industrials,Thomson Reuters
+GFS,Information Technology,GlobalFoundries
+ZS,Information Technology,Zscaler
+MDB,Information Technology,MongoDB
+TSM,Information Technology,Taiwan Semiconductor (ADR)

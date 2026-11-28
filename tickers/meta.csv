@@ -91,6 +91,7 @@ AXON,"Axon Enterprise, Inc.",81432712.0,Industrials,2026-11-28
 AXP,American Express Company,670552018.0,Financial Services,2026-11-28
 AXTA,Axalta Coating Systems Ltd.,214045097.0,Basic Materials,2026-11-28
 AYI,Acuity Inc.,29695521.0,Industrials,2026-11-28
+AZN,,1550918240.0,,2026-11-28
 AZO,"AutoZone, Inc.",16094341.0,Consumer Cyclical,2026-11-28
 BA,Boeing Company (The),792449940.0,Industrials,2026-11-28
 BAC,Bank of America Corporation,6900209006.0,Financial Services,2026-11-28
@@ -374,6 +375,7 @@ GEF,Greif Inc.,55593837.0,Consumer Cyclical,2026-11-28
 GEHC,GE HealthCare Technologies Inc.,452137831.0,Healthcare,2026-11-28
 GEN,Gen Digital Inc.,593276080.0,Technology,2026-11-28
 GEV,GE Vernova Inc.,264677066.0,Industrials,2026-11-28
+GFS,,557448741.0,,2026-11-28
 GGG,Graco Inc.,160375132.0,Industrials,2026-11-28
 GHC,Graham Holdings Company,4168786.0,Industrials,2026-11-28
 GILD,"Gilead Sciences, Inc.",1240338614.0,Healthcare,2026-11-28
@@ -498,9 +500,9 @@ KNSL,"Kinsale Capital Group, Inc.",22509945.0,Financial Services,2026-11-28
 KNX,Knight-Swift Transportation Hol,162777000.0,Industrials,2026-11-28
 KO,Coca-Cola Company (The),4301902335.0,Consumer Defensive,2026-11-28
 KR,Kroger Company (The),590588700.0,Consumer Defensive,2026-11-28
-KRC,Kilroy Realty Corporation,,Real Estate,2026-11-28
+KRC,Kilroy Realty Corporation,116308988.0,Real Estate,2026-11-28
 KRE,State Street SPDR S&P Regional ,,,2026-11-28
-KRG,Kite Realty Group Trust,,Real Estate,2026-11-28
+KRG,Kite Realty Group Trust,197966711.0,Real Estate,2026-11-28
 KRYS,"Krystal Biotech, Inc.",29633472.0,Healthcare,2026-11-28
 KTOS,Kratos Defense & Security Solut,188273508.0,Industrials,2026-11-28
 KWEB,KraneShares CSI China Internet ,,,2026-11-28
@@ -544,6 +546,7 @@ MCD,McDonald's Corporation,705784744.0,Consumer Cyclical,2026-11-28
 MCHP,Microchip Technology Incorporat,544223627.0,Technology,2026-11-28
 MCK,McKesson Corporation,115456664.0,Healthcare,2026-11-28
 MCO,Moody's Corporation,172424082.0,Financial Services,2026-11-28
+MDB,,80431927.0,,2026-11-28
 MDLZ,"Mondelez International, Inc.",1265838379.0,Consumer Defensive,2026-11-28
 MDT,Medtronic plc.,1279137890.0,Healthcare,2026-11-28
 MEDP,"Medpace Holdings, Inc.",27971686.0,Healthcare,2026-11-28
@@ -581,9 +584,9 @@ MSTR,Strategy Inc,425458835.0,Technology,2026-11-28
 MTB,M&T Bank Corporation,143434433.0,Financial Services,2026-11-28
 MTD,"Mettler-Toledo International, I",19890405.0,Healthcare,2026-11-28
 MTDR,Matador Resources Company,123747774.0,,2026-11-28
-MTG,MGIC Investment Corporation,,Financial Services,2026-11-28
+MTG,MGIC Investment Corporation,198949274.0,Financial Services,2026-11-28
 MTN,"Vail Resorts, Inc.",35717551.0,,2026-11-28
-MTSI,MACOM Technology Solutions Hold,,Technology,2026-11-28
+MTSI,MACOM Technology Solutions Hold,76787562.0,Technology,2026-11-28
 MTZ,"MasTec, Inc.",80304948.0,Industrials,2026-11-28
 MU,"Micron Technology, Inc.",1134934313.0,Technology,2026-11-28
 MUR,Murphy Oil Corporation,143349576.0,Energy,2026-11-28
@@ -636,15 +639,15 @@ OLLI,Ollie's Bargain Outlet Holdings,59402403.0,Consumer Defensive,2026-11-28
 OMC,Omnicom Group Inc.,272847468.0,Communication Services,2026-11-28
 ON,ON Semiconductor Corporation,389284489.0,Technology,2026-11-28
 ONB,Old National Bancorp,378258000.0,Financial Services,2026-11-28
-ONTO,Onto Innovation Inc.,,Technology,2026-11-28
-OPCH,"Option Care Health, Inc.",,Healthcare,2026-11-28
+ONTO,Onto Innovation Inc.,49084327.0,Technology,2026-11-28
+OPCH,"Option Care Health, Inc.",149799704.0,Healthcare,2026-11-28
 ORA,"Ormat Technologies, Inc.",61502991.0,Utilities,2026-11-28
 ORCL,Oracle Corporation,3117708046.0,Technology,2026-11-28
 ORI,Old Republic International Corp,239808080.0,Financial Services,2026-11-28
 ORLY,"O'Reilly Automotive, Inc.",802048733.0,Consumer Cyclical,2026-11-28
 OSK,Oshkosh Corporation (Holding Co,60972017.0,Industrials,2026-11-28
 OTIS,Otis Worldwide Corporation,380710513.0,Industrials,2026-11-28
-OVV,Ovintiv Inc. (DE),,,2026-11-28
+OVV,Ovintiv Inc. (DE),268708063.0,,2026-11-28
 OXY,Occidental Petroleum Corporatio,999894745.0,Energy,2026-11-28
 OZK,Bank OZK,107778115.0,Financial Services,2026-11-28
 P,"Everpure, Inc.",333227251.0,Technology,2026-11-28
@@ -835,6 +838,7 @@ TRU,TransUnion,190700000.0,Financial Services,2026-11-28
 TRV,"The Travelers Companies, Inc.",204946347.0,Financial Services,2026-11-28
 TSCO,Tractor Supply Company,518573690.0,Consumer Cyclical,2026-11-28
 TSLA,"Tesla, Inc.",3952757946.0,Consumer Cyclical,2026-11-28
+TSM,,5186472994.0,,2026-11-28
 TSN,"Tyson Foods, Inc.",344530166.0,Consumer Defensive,2026-11-28
 TT,Trane Technologies plc,218895337.0,Industrials,2026-11-28
 TTC,Toro Company (The),94663378.0,Industrials,2026-11-28

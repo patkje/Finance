@@ -104,6 +104,9 @@ def gics(sector) -> str:
 
 # ---------- universe ----------
 
+NAME_COLS = ["Security", "Company", "Company name", "Name"]
+
+
 def _wiki_table(url: str, symbol_cols, sector_cols):
     r = requests.get(url, headers=HEADERS, timeout=30)
     r.raise_for_status()
@@ -111,9 +114,11 @@ def _wiki_table(url: str, symbol_cols, sector_cols):
         cols = {str(c).strip(): c for c in tbl.columns}
         sym = next((cols[c] for c in symbol_cols if c in cols), None)
         sec = next((cols[c] for c in sector_cols if c in cols), None)
+        nam = next((cols[c] for c in NAME_COLS if c in cols), None)
         if sym is not None and len(tbl) > 50:
             out = pd.DataFrame({"ticker": tbl[sym].astype(str)})
             out["sector"] = tbl[sec].astype(str) if sec is not None else ""
+            out["name"] = tbl[nam].astype(str) if nam is not None else ""
             return out
     raise ValueError(f"no constituent table found at {url}")
 
@@ -122,6 +127,8 @@ def _github_csv(url: str, symbol_col: str, sector_col: str | None):
     df = pd.read_csv(io.StringIO(requests.get(url, headers=HEADERS, timeout=30).text))
     out = pd.DataFrame({"ticker": df[symbol_col].astype(str)})
     out["sector"] = df[sector_col].astype(str) if sector_col and sector_col in df else ""
+    nam = next((c for c in NAME_COLS if c in df), None)
+    out["name"] = df[nam].astype(str) if nam else ""
     return out
 
 
@@ -150,6 +157,9 @@ SOURCES = {
 }
 
 
+LIST_COLS = ["ticker", "sector", "name"]
+
+
 def load_list(name: str) -> tuple[pd.DataFrame, str]:
     """Fetch a constituent list (live sources in order), falling back to the cached copy."""
     lo, hi = LISTS[name]
@@ -161,17 +171,21 @@ def load_list(name: str) -> tuple[pd.DataFrame, str]:
             df = df.drop_duplicates("ticker")
             if not lo <= len(df) <= hi:
                 raise ValueError(f"{len(df)} rows, expected {lo}-{hi}")
-            df[["ticker", "sector"]].to_csv(cache, index=False)
+            df = df[LIST_COLS]
+            df.to_csv(cache, index=False)
             log(f"{name}: {len(df)} tickers from {source}")
-            return df[["ticker", "sector"]], source
+            return df, source
         except Exception as e:  # noqa: BLE001
             log(f"[warn] {name}: {source} failed ({e})")
     if cache.exists():
         df = pd.read_csv(cache, dtype=str).fillna("")
+        for c in LIST_COLS:
+            if c not in df:
+                df[c] = ""
         log(f"{name}: using cached list ({len(df)} tickers)")
-        return df[["ticker", "sector"]], "cache"
+        return df[LIST_COLS], "cache"
     log(f"[error] {name}: no live source and no cache; list skipped")
-    return pd.DataFrame(columns=["ticker", "sector"]), "none"
+    return pd.DataFrame(columns=LIST_COLS), "none"
 
 
 def build_universe() -> tuple[pd.DataFrame, dict]:
@@ -186,10 +200,11 @@ def build_universe() -> tuple[pd.DataFrame, dict]:
     # first non-blank sector, S&P lists first; record every index membership
     stocks = stocks.groupby("ticker", as_index=False, sort=False).agg(
         sector=("sector", lambda s: next((x for x in s if x), "")),
+        name=("name", lambda s: next((x for x in s if isinstance(x, str) and x), "")),
         index=("index", lambda s: "+".join(sorted(set(s)))))
     stocks = stocks[~stocks["ticker"].isin(ETFS)]
     stocks["type"] = "Stock"
-    etfs = pd.DataFrame({"ticker": ETFS, "sector": "ETF", "index": "ETF", "type": "ETF"})
+    etfs = pd.DataFrame({"ticker": ETFS, "sector": "ETF", "name": "", "index": "ETF", "type": "ETF"})
     frames = [stocks, etfs]
 
     extra = TICK / "extra.csv"
@@ -200,12 +215,13 @@ def build_universe() -> tuple[pd.DataFrame, dict]:
             if "type" not in ex:
                 ex["type"] = "Stock"
             ex.loc[~ex["type"].isin(["Stock", "ETF"]), "type"] = "Stock"
-            if "sector" not in ex:
-                ex["sector"] = ""
+            for c in ("sector", "name"):
+                if c not in ex:
+                    ex[c] = ""
             ex["sector"] = np.where(ex["type"] == "ETF", "ETF", ex["sector"].map(gics))
             ex["index"] = "EXTRA"
             ex = ex[~ex["ticker"].isin(set(stocks["ticker"]) | set(ETFS))]
-            frames.append(ex[["ticker", "sector", "index", "type"]])
+            frames.append(ex[["ticker", "sector", "name", "index", "type"]])
             sources["extra"] = {"source": "tickers/extra.csv", "count": int(len(ex))}
     uni = pd.concat(frames, ignore_index=True).drop_duplicates("ticker")
     log(f"universe: {len(uni)} tickers ({(uni['type'] == 'Stock').sum()} stocks, "
@@ -415,7 +431,9 @@ def compute(universe, meta, close, vol) -> pd.DataFrame:
         rec["data_issue"] = ";".join(issues)
 
         mt = m.loc[t] if t in m.index else pd.Series(dtype=object)
-        rec["name"] = mt.get("name") if isinstance(mt.get("name"), str) else ""
+        # name from the index list / extra.csv, else Yahoo
+        rec["name"] = u["name"] if isinstance(u.get("name"), str) and u["name"] else (
+            mt.get("name") if isinstance(mt.get("name"), str) else "")
         if rec["type"] == "Stock":
             if not rec["sector"]:
                 rec["sector"] = gics(mt.get("sector"))
