@@ -1,0 +1,4 @@
+ticker,sector,type
+# One row per extra ticker. type = Stock or ETF; sector = GICS name (optional).
+# Example:
+# PLTR,Information Technology,Stock

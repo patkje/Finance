@@ -59,7 +59,7 @@ BALL,Materials
 BAC,Financials
 BAX,Health Care
 BDX,Health Care
-BRK.B,Financials
+BRK-B,Financials
 BBY,Consumer Discretionary
 TECH,Health Care
 BIIB,Health Care
@@ -75,7 +75,7 @@ BMY,Health Care
 AVGO,Information Technology
 BR,Industrials
 BRO,Financials
-BF.B,Consumer Staples
+BF-B,Consumer Staples
 BG,Consumer Staples
 BXP,Real Estate
 CHRW,Industrials

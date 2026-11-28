@@ -1,12 +1,18 @@
 """Daily price screen for the oversold scanner.
 
 Downloads one year of daily prices with yfinance for the S&P 500, S&P MidCap 400,
-Nasdaq 100 and a fixed ETF list, then writes data/latest.csv, a dated copy in
-data/history/ and data/status.json. Run by .github/workflows/daily.yml.
+Nasdaq 100, a fixed ETF list and any extras in tickers/extra.csv, then writes
+data/latest.csv, a dated copy in data/history/ and data/status.json.
+Run by .github/workflows/daily.yml.
 
 Usage:
     python fetch.py              # normal run
-    python fetch.py --limit 50   # quick test on the first 50 tickers
+    python fetch.py --limit 50   # quick test on the first 50 stocks (+ all ETFs)
+
+Exit code 1 (data that arrived is still written) when:
+  - more than 10% of tickers have data_ok = FALSE, or
+  - a constituent list could not be loaded from any source (live or cache), or
+  - the script crashed.
 """
 
 import argparse
@@ -14,8 +20,11 @@ import datetime as dt
 import io
 import json
 import math
+import os
 import sys
 import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -34,28 +43,71 @@ ETFS = (
     "KWEB ARKK EEM EWJ EWZ FXI INDA GDX XOP KRE ITB XRT JETS TAN ICLN URA IYR TLT"
 ).split()
 
-SECTOR_ETF = {
+GICS_ETF = {
     "Information Technology": "XLK", "Health Care": "XLV", "Financials": "XLF",
     "Consumer Discretionary": "XLY", "Communication Services": "XLC",
     "Industrials": "XLI", "Consumer Staples": "XLP", "Energy": "XLE",
     "Utilities": "XLU", "Real Estate": "XLRE", "Materials": "XLB",
+}
+# Yahoo / ICB sector names -> GICS sector names
+SECTOR_ALIASES = {
+    "technology": "Information Technology", "information technology": "Information Technology",
+    "healthcare": "Health Care", "health care": "Health Care",
+    "financial services": "Financials", "financials": "Financials", "financial": "Financials",
+    "consumer cyclical": "Consumer Discretionary", "consumer discretionary": "Consumer Discretionary",
+    "consumer defensive": "Consumer Staples", "consumer staples": "Consumer Staples",
+    "communication services": "Communication Services", "telecommunications": "Communication Services",
+    "industrials": "Industrials", "energy": "Energy", "utilities": "Utilities",
+    "real estate": "Real Estate", "basic materials": "Materials", "materials": "Materials",
+}
+# Benchmark for each ETF's relative columns. ETFs not listed use SPY; "" = none.
+ETF_BENCHMARK = {
+    "SPY": "", "TLT": "",
+    "SMH": "XLK", "SOXX": "XLK", "ARKK": "QQQ",
+    "XBI": "XLV", "IBB": "XLV",
+    "KRE": "XLF", "XOP": "XLE", "GDX": "XLB",
+    "ITB": "XLY", "XRT": "XLY", "JETS": "XLI", "IYR": "XLRE",
+    "KWEB": "EEM", "EWZ": "EEM", "FXI": "EEM", "INDA": "EEM",
 }
 
 BATCH = 100
 HISTORY_DAYS = 90
 META_MAX_AGE_DAYS = 7
 FAIL_THRESHOLD = 0.10
+MIN_OK_TO_PUBLISH = 0.50          # below this, keep yesterday's latest.csv
+MIN_BARS = 25
+PRICE_DEADLINE_SEC = float(os.environ.get("PRICE_DEADLINE_SEC", 480))
+META_BUDGET_SEC = float(os.environ.get("META_BUDGET_SEC", 180))
+META_WORKERS = 3  # more parallel Ticker.info calls trigger "Invalid Crumb" 401s
+
+LISTS = {
+    # name: (min rows, max rows)
+    "sp500": (480, 520),
+    "sp400": (380, 420),
+    "nasdaq100": (95, 110),
+}
+
+
+def log(msg: str) -> None:
+    print(f"[{dt.datetime.now(dt.timezone.utc):%H:%M:%S}] {msg}", flush=True)
 
 
 def yahoo_symbol(t: str) -> str:
-    return t.strip().upper().replace(".", "-")
+    return str(t).strip().upper().replace(".", "-").replace("/", "-")
+
+
+def gics(sector) -> str:
+    if sector is None or (isinstance(sector, float) and math.isnan(sector)):
+        return ""
+    return SECTOR_ALIASES.get(str(sector).strip().lower(), str(sector).strip())
 
 
 # ---------- universe ----------
 
 def _wiki_table(url: str, symbol_cols, sector_cols):
-    html = requests.get(url, headers=HEADERS, timeout=30).text
-    for tbl in pd.read_html(io.StringIO(html)):
+    r = requests.get(url, headers=HEADERS, timeout=30)
+    r.raise_for_status()
+    for tbl in pd.read_html(io.StringIO(r.text)):
         cols = {str(c).strip(): c for c in tbl.columns}
         sym = next((cols[c] for c in symbol_cols if c in cols), None)
         sec = next((cols[c] for c in sector_cols if c in cols), None)
@@ -66,134 +118,280 @@ def _wiki_table(url: str, symbol_cols, sector_cols):
     raise ValueError(f"no constituent table found at {url}")
 
 
-def load_list(name: str, fetcher) -> pd.DataFrame:
-    """Fetch a constituent list; on failure fall back to the cached copy."""
+def _github_csv(url: str, symbol_col: str, sector_col: str | None):
+    df = pd.read_csv(io.StringIO(requests.get(url, headers=HEADERS, timeout=30).text))
+    out = pd.DataFrame({"ticker": df[symbol_col].astype(str)})
+    out["sector"] = df[sector_col].astype(str) if sector_col and sector_col in df else ""
+    return out
+
+
+SOURCES = {
+    "sp500": [
+        ("wikipedia", lambda: _wiki_table(
+            "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+            ["Symbol"], ["GICS Sector"])),
+        ("github", lambda: _github_csv(
+            "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv",
+            "Symbol", "GICS Sector")),
+    ],
+    "sp400": [
+        ("wikipedia", lambda: _wiki_table(
+            "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
+            ["Symbol", "Ticker symbol", "Ticker"], ["GICS Sector", "GICS sector"])),
+    ],
+    "nasdaq100": [
+        ("wikipedia", lambda: _wiki_table(
+            "https://en.wikipedia.org/wiki/Nasdaq-100",
+            ["Ticker", "Symbol"], ["GICS Sector", "GICS sector", "ICB Industry[14]", "ICB Industry"])),
+        ("github", lambda: _github_csv(
+            "https://raw.githubusercontent.com/yfiua/index-constituents/main/docs/constituents-nasdaq100.csv",
+            "Symbol", None)),
+    ],
+}
+
+
+def load_list(name: str) -> tuple[pd.DataFrame, str]:
+    """Fetch a constituent list (live sources in order), falling back to the cached copy."""
+    lo, hi = LISTS[name]
     cache = TICK / f"{name}_cached.csv"
-    try:
-        df = fetcher()
-        if len(df) < 50:
-            raise ValueError("too few rows")
-        df.to_csv(cache, index=False)
-        return df
-    except Exception as e:  # noqa: BLE001
-        print(f"[warn] {name}: live fetch failed ({e}); using cache", file=sys.stderr)
-        if not cache.exists():
-            print(f"[warn] {name}: no cache yet; skipping this list", file=sys.stderr)
-            return pd.DataFrame(columns=["ticker", "sector"])
-        df = pd.read_csv(cache)
-        if "Symbol" in df.columns:  # seed file format
-            df = df.rename(columns={"Symbol": "ticker", "GICS Sector": "sector"})
-        return df[["ticker", "sector"]]
+    for source, fetch in SOURCES[name]:
+        try:
+            df = fetch()
+            df["ticker"] = df["ticker"].map(yahoo_symbol)
+            df = df.drop_duplicates("ticker")
+            if not lo <= len(df) <= hi:
+                raise ValueError(f"{len(df)} rows, expected {lo}-{hi}")
+            df[["ticker", "sector"]].to_csv(cache, index=False)
+            log(f"{name}: {len(df)} tickers from {source}")
+            return df[["ticker", "sector"]], source
+        except Exception as e:  # noqa: BLE001
+            log(f"[warn] {name}: {source} failed ({e})")
+    if cache.exists():
+        df = pd.read_csv(cache, dtype=str).fillna("")
+        log(f"{name}: using cached list ({len(df)} tickers)")
+        return df[["ticker", "sector"]], "cache"
+    log(f"[error] {name}: no live source and no cache; list skipped")
+    return pd.DataFrame(columns=["ticker", "sector"]), "none"
 
 
-def build_universe() -> pd.DataFrame:
-    sp500 = load_list("sp500", lambda: pd.read_csv(
-        "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
-    ).rename(columns={"Symbol": "ticker", "GICS Sector": "sector"})[["ticker", "sector"]])
-    sp400 = load_list("sp400", lambda: _wiki_table(
-        "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
-        ["Symbol", "Ticker symbol", "Ticker"], ["GICS Sector", "GICS sector"]))
-    ndx = load_list("nasdaq100", lambda: _wiki_table(
-        "https://en.wikipedia.org/wiki/Nasdaq-100",
-        ["Ticker", "Symbol"], ["GICS Sector", "GICS sector", "ICB Industry[14]", "ICB Industry"]))
-
-    parts = []
-    for df, idx in ((sp500, "SP500"), (sp400, "SP400"), (ndx, "NDX100")):
-        d = df.copy()
-        d["index"] = idx
-        parts.append(d)
+def build_universe() -> tuple[pd.DataFrame, dict]:
+    parts, sources = [], {}
+    for name, idx in (("sp500", "SP500"), ("sp400", "SP400"), ("nasdaq100", "NDX100")):
+        df, src = load_list(name)
+        sources[name] = {"source": src, "count": int(len(df))}
+        parts.append(df.assign(index=idx))
     stocks = pd.concat(parts, ignore_index=True)
     stocks["ticker"] = stocks["ticker"].map(yahoo_symbol)
-    # keep the first (S&P) sector label when a ticker is in several lists
-    stocks = stocks.groupby("ticker", as_index=False).agg(
-        sector=("sector", "first"), index=("index", lambda s: "+".join(sorted(set(s)))))
+    stocks["sector"] = stocks["sector"].map(gics)
+    # first non-blank sector, S&P lists first; record every index membership
+    stocks = stocks.groupby("ticker", as_index=False, sort=False).agg(
+        sector=("sector", lambda s: next((x for x in s if x), "")),
+        index=("index", lambda s: "+".join(sorted(set(s)))))
+    stocks = stocks[~stocks["ticker"].isin(ETFS)]
     stocks["type"] = "Stock"
     etfs = pd.DataFrame({"ticker": ETFS, "sector": "ETF", "index": "ETF", "type": "ETF"})
-    return pd.concat([stocks, etfs], ignore_index=True)
+    frames = [stocks, etfs]
+
+    extra = TICK / "extra.csv"
+    if extra.exists():
+        ex = pd.read_csv(extra, dtype=str, comment="#").fillna("")
+        if len(ex):
+            ex["ticker"] = ex["ticker"].map(yahoo_symbol)
+            if "type" not in ex:
+                ex["type"] = "Stock"
+            ex.loc[~ex["type"].isin(["Stock", "ETF"]), "type"] = "Stock"
+            if "sector" not in ex:
+                ex["sector"] = ""
+            ex["sector"] = np.where(ex["type"] == "ETF", "ETF", ex["sector"].map(gics))
+            ex["index"] = "EXTRA"
+            ex = ex[~ex["ticker"].isin(set(stocks["ticker"]) | set(ETFS))]
+            frames.append(ex[["ticker", "sector", "index", "type"]])
+            sources["extra"] = {"source": "tickers/extra.csv", "count": int(len(ex))}
+    uni = pd.concat(frames, ignore_index=True).drop_duplicates("ticker")
+    log(f"universe: {len(uni)} tickers ({(uni['type'] == 'Stock').sum()} stocks, "
+        f"{(uni['type'] == 'ETF').sum()} ETFs)")
+    return uni.reset_index(drop=True), sources
 
 
-# ---------- metadata (name, market cap), refreshed weekly ----------
+# ---------- metadata (name, shares, sector), refreshed weekly ----------
 
-def load_meta(tickers) -> pd.DataFrame:
-    path = TICK / "meta.csv"
-    meta = pd.read_csv(path) if path.exists() else pd.DataFrame(
-        columns=["ticker", "name", "shares", "updated"])
+META_COLS = ["ticker", "name", "shares", "sector", "updated"]
+
+
+def _fetch_meta(t: str, is_etf: bool):
+    """Name/sector from Ticker.info, company-level share count from fast_info.
+
+    A partial result (e.g. info rate-limited but shares found) is saved with an
+    'updated' date that makes it due again tomorrow. Nothing at all -> None.
+    """
     today = dt.date.today()
-    if not meta.empty:
-        age = (today - pd.to_datetime(meta["updated"]).dt.date).apply(lambda x: x.days)
-        fresh = set(meta.loc[age <= META_MAX_AGE_DAYS, "ticker"])
-    else:
-        fresh = set()
-    todo = [t for t in tickers if t not in fresh]
-    rows = []
-    for i, t in enumerate(todo):
-        name, shares = "", np.nan
-        try:
-            tk = yf.Ticker(t)
-            fi = tk.fast_info
-            shares = float(getattr(fi, "shares", np.nan) or np.nan)
+    info, shares = {}, np.nan
+    for attempt in range(3):
+        tk = yf.Ticker(t)
+        if not info:
             try:
-                info = tk.get_info()
-                name = info.get("shortName") or info.get("longName") or ""
+                info = tk.get_info() or {}
+            except Exception:  # noqa: BLE001
+                info = {}
+        if not is_etf and math.isnan(shares):
+            try:
+                shares = float(getattr(tk.fast_info, "shares", np.nan) or np.nan)
             except Exception:  # noqa: BLE001
                 pass
-        except Exception as e:  # noqa: BLE001
-            print(f"[warn] meta {t}: {e}", file=sys.stderr)
-        rows.append({"ticker": t, "name": name, "shares": shares, "updated": today.isoformat()})
-        if i % 50 == 49:
-            time.sleep(2)
+        name = info.get("shortName") or info.get("longName") or ""
+        if name and (is_etf or not math.isnan(shares)):
+            break
+        time.sleep(5 * (attempt + 1))
+    if not name and math.isnan(shares):
+        return None
+    complete = bool(name) and (is_etf or not math.isnan(shares))
+    updated = today if complete else today - dt.timedelta(days=META_MAX_AGE_DAYS)
+    return {"ticker": t, "name": name, "shares": shares,
+            "sector": info.get("sector") or "", "updated": updated.isoformat()}
+
+
+def load_meta(universe: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Refresh entries older than 7 days (oldest first) within META_BUDGET_SEC.
+
+    Failed lookups are not cached, so they are retried next run.
+    """
+    path = TICK / "meta.csv"
+    meta = pd.read_csv(path, dtype={"ticker": str}) if path.exists() else pd.DataFrame(columns=META_COLS)
+    for c in META_COLS:
+        if c not in meta:
+            meta[c] = np.nan
+    meta = meta[META_COLS].drop_duplicates("ticker", keep="last")
+    updated = meta.set_index("ticker")["updated"]
+    cutoff = (dt.date.today() - dt.timedelta(days=META_MAX_AGE_DAYS)).isoformat()
+    tickers = universe["ticker"].tolist()
+    etfs = set(universe.loc[universe["type"] == "ETF", "ticker"])
+    due = [t for t in tickers if pd.isna(updated.get(t)) or str(updated.get(t)) <= cutoff]
+    due.sort(key=lambda t: str(updated.get(t)) if pd.notna(updated.get(t)) else "")
+    log(f"meta: {len(due)} of {len(tickers)} due (budget {META_BUDGET_SEC:.0f}s)")
+
+    start, rows, failed = time.time(), [], 0
+    with ThreadPoolExecutor(max_workers=META_WORKERS) as pool:
+        pending = {}
+        queue = iter(due)
+        while True:
+            while len(pending) < META_WORKERS and time.time() - start < META_BUDGET_SEC:
+                t = next(queue, None)
+                if t is None:
+                    break
+                pending[pool.submit(_fetch_meta, t, t in etfs)] = t
+            if not pending:
+                break
+            fut = next(as_completed(pending))
+            pending.pop(fut)
+            r = fut.result()
+            if r:
+                rows.append(r)
+            else:
+                failed += 1
     if rows:
         new = pd.DataFrame(rows)
         meta = pd.concat([meta[~meta["ticker"].isin(new["ticker"])], new], ignore_index=True)
-        meta.to_csv(path, index=False)
-    return meta
+        meta.sort_values("ticker").to_csv(path, index=False)
+    stats = {"due": len(due), "refreshed": len(rows), "failed": failed,
+             "still_due": len(due) - len(rows) - failed, "seconds": round(time.time() - start)}
+    log(f"meta: {stats}")
+    return meta, stats
 
 
 # ---------- prices ----------
 
-def download_prices(tickers) -> pd.DataFrame:
-    """Return a wide DataFrame of adjusted closes (dates x tickers) plus volumes."""
-    closes, vols = [], []
-    for start in range(0, len(tickers), BATCH):
-        batch = tickers[start:start + BATCH]
+def _download(batch):
+    df = yf.download(batch, period="1y", interval="1d", auto_adjust=True,
+                     group_by="column", threads=True, progress=False, timeout=30)
+    if df is None or df.empty:
+        return pd.DataFrame(), pd.DataFrame()
+    c, v = df["Close"], df["Volume"]
+    if isinstance(c, pd.Series):  # single ticker
+        c, v = c.to_frame(batch[0]), v.to_frame(batch[0])
+    c = c.dropna(axis=1, how="all")  # tickers that failed come back as all-NaN columns
+    return c, v[c.columns]
+
+
+def download_prices(tickers):
+    """Return wide DataFrames of adjusted closes and volumes (dates x tickers).
+
+    Missing tickers in each batch are retried with backoff, then once more in small
+    batches; everything stops at PRICE_DEADLINE_SEC so a throttled run still finishes.
+    """
+    start = time.time()
+    closes, vols, got = [], [], set()
+
+    def remaining():
+        return PRICE_DEADLINE_SEC - (time.time() - start)
+
+    def fetch(batch, label):
+        try:
+            c, v = _download(batch)
+        except Exception as e:  # noqa: BLE001
+            log(f"[warn] {label}: {e}")
+            return 0
+        new = [t for t in c.columns if t not in got]
+        if new:
+            closes.append(c[new])
+            vols.append(v[new])
+            got.update(new)
+        return len(new)
+
+    batches = [tickers[i:i + BATCH] for i in range(0, len(tickers), BATCH)]
+    for n, batch in enumerate(batches, 1):
         for attempt in range(4):
-            try:
-                df = yf.download(batch, period="1y", interval="1d", auto_adjust=True,
-                                 group_by="column", threads=True, progress=False)
-                if df.empty:
-                    raise ValueError("empty response")
-                c, v = df["Close"], df["Volume"]
-                if isinstance(c, pd.Series):  # single ticker
-                    c, v = c.to_frame(batch[0]), v.to_frame(batch[0])
-                closes.append(c)
-                vols.append(v)
+            if remaining() <= 0:
                 break
-            except Exception as e:  # noqa: BLE001
-                wait = 5 * 2 ** attempt
-                print(f"[warn] batch {start}: {e}; retry in {wait}s", file=sys.stderr)
-                time.sleep(wait)
-        time.sleep(1)
+            todo = [t for t in batch if t not in got]
+            fetch(todo, f"batch {n}")
+            missing = [t for t in batch if t not in got]
+            if len(missing) <= max(2, 0.05 * len(batch)) or attempt == 3:
+                break
+            wait = min(10 * 2 ** attempt, max(0, remaining()))
+            log(f"batch {n}/{len(batches)}: {len(missing)} missing, retry in {wait:.0f}s")
+            time.sleep(wait)
+        log(f"batch {n}/{len(batches)}: {len(got)} ok so far")
+        if remaining() <= 0:
+            log("[warn] price deadline reached; skipping remaining batches")
+            break
+
+    rest = [t for t in tickers if t not in got]
+    if rest and remaining() > 0:
+        log(f"retrying {len(rest)} missing tickers in small batches")
+        for i in range(0, len(rest), 10):
+            if remaining() <= 0:
+                break
+            fetch(rest[i:i + 10], "small batch")
+    log(f"prices: {len(got)}/{len(tickers)} in {time.time() - start:.0f}s")
     if not closes:
         return pd.DataFrame(), pd.DataFrame()
     return pd.concat(closes, axis=1), pd.concat(vols, axis=1)
 
 
+# ---------- metrics ----------
+
 def compute(universe, meta, close, vol) -> pd.DataFrame:
-    rets = close.pct_change()
-    last_date = close.index.max()
+    rets = close.pct_change(fill_method=None)
+    last_dates = close.apply(lambda s: s.last_valid_index())
+    # reference session = most common last bar across tickers (robust to one odd bar)
+    market_date = last_dates.mode().max() if len(last_dates.dropna()) else None
+    m = meta.set_index("ticker")
     rows = []
     for _, u in universe.iterrows():
         t = u["ticker"]
         rec = {"ticker": t, "type": u["type"], "sector": u["sector"], "index": u["index"]}
         s = close[t].dropna() if t in close.columns else pd.Series(dtype=float)
-        ok = len(s) >= 25 and s.index.max() == last_date
-        rec["data_ok"] = bool(ok)
-        if len(s) >= 2:
+        issues = []
+        if len(s) < 2:
+            issues.append("no_prices")
+        else:
             px = s.iloc[-1]
             r = rets[t].dropna()
-            v20 = r.iloc[-21:-1].std() if len(r) > 21 else np.nan  # vol before today
+            v20 = r.iloc[-21:-1].std() if len(r) > 21 else np.nan  # 20 sessions before today
+
             def chg(n):
                 return px / s.iloc[-1 - n] - 1 if len(s) > n else np.nan
+
             rec.update({
                 "as_of_date": s.index.max().date().isoformat(),
                 "close": px,
@@ -206,58 +404,91 @@ def compute(universe, meta, close, vol) -> pd.DataFrame:
             rec["z_5d"] = rec["chg_5d"] / (v20 * math.sqrt(5)) if v20 and v20 > 0 else np.nan
             vv = vol[t].dropna() if t in vol.columns else pd.Series(dtype=float)
             if len(vv) >= 5:
-                tv = (s.reindex(vv.index) * vv).iloc[-20:].mean() / 1e6
-                rec["avg_traded_value_20d_m"] = tv
+                rec["avg_traded_value_20d_m"] = (s.reindex(vv.index) * vv).iloc[-20:].mean() / 1e6
+            if s.index.max() != market_date:
+                issues.append(f"stale:{rec['as_of_date']}")
+            if len(s) < MIN_BARS:
+                issues.append("short_history")
+            if not (v20 and v20 > 0):
+                issues.append("no_vol")
+        rec["data_ok"] = not issues
+        rec["data_issue"] = ";".join(issues)
+
+        mt = m.loc[t] if t in m.index else pd.Series(dtype=object)
+        rec["name"] = mt.get("name") if isinstance(mt.get("name"), str) else ""
+        if rec["type"] == "Stock":
+            if not rec["sector"]:
+                rec["sector"] = gics(mt.get("sector"))
+            sh = mt.get("shares")
+            rec["mkt_cap_bn"] = rec.get("close", np.nan) * sh / 1e9 if pd.notna(sh) else np.nan
+            rec["sector_etf"] = GICS_ETF.get(rec["sector"], "")
+        else:
+            rec["mkt_cap_bn"] = np.nan
+            rec["sector_etf"] = ETF_BENCHMARK.get(t, "SPY")
         rows.append(rec)
     out = pd.DataFrame(rows)
 
-    m = meta.set_index("ticker")
-    out["name"] = out["ticker"].map(m["name"]) if "name" in m else ""
-    shares = out["ticker"].map(m["shares"]) if "shares" in m else np.nan
-    out["mkt_cap_bn"] = np.where(out["type"] == "Stock", out["close"] * shares / 1e9, np.nan)
-
-    etf = out.set_index("ticker")
+    by = out.set_index("ticker")
     for n in ("1d", "5d"):
-        bench = out["sector"].map(SECTOR_ETF).map(etf[f"chg_{n}"])
-        out[f"rel_{n}_vs_sector_etf"] = out[f"chg_{n}"] - bench
+        bench = out["sector_etf"].map(by[f"chg_{n}"]) if f"chg_{n}" in by else np.nan
+        out[f"rel_{n}_vs_sector_etf"] = out.get(f"chg_{n}", np.nan) - bench
 
     cols = ["ticker", "name", "type", "sector", "index", "as_of_date", "close",
             "chg_1d", "chg_5d", "chg_20d", "high_52w", "from_52w_high", "low_52w",
             "mkt_cap_bn", "avg_traded_value_20d_m", "vol_20d", "z_1d", "z_5d",
-            "rel_1d_vs_sector_etf", "rel_5d_vs_sector_etf", "data_ok"]
+            "rel_1d_vs_sector_etf", "rel_5d_vs_sector_etf", "data_ok",
+            "sector_etf", "data_issue"]
     for c in cols:
         if c not in out:
             out[c] = np.nan
-    return out[cols]
+    out = out[cols]
+    out["data_ok"] = out["data_ok"].map({True: "TRUE", False: "FALSE"})
+    return out, (market_date.date().isoformat() if market_date is not None else None)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--limit", type=int, default=0, help="only the first N tickers (testing)")
-    args = ap.parse_args()
+# ---------- main ----------
 
-    started = dt.datetime.now(dt.timezone.utc)
-    DATA.mkdir(exist_ok=True)
-    HIST.mkdir(exist_ok=True)
-
-    universe = build_universe()
+def run(args, status):
+    universe, sources = build_universe()
+    status["universe_sources"] = sources
     if args.limit:
         universe = pd.concat([universe[universe["type"] == "Stock"].head(args.limit),
-                              universe[universe["type"] == "ETF"]], ignore_index=True)
+                              universe[universe["type"] != "Stock"]], ignore_index=True)
     tickers = universe["ticker"].tolist()
-    print(f"universe: {len(tickers)} tickers")
 
     close, vol = download_prices(tickers)
-    meta = load_meta([t for t, ty in zip(universe["ticker"], universe["type"]) if ty == "Stock"])
-    out = compute(universe, meta, close, vol) if not close.empty else universe.assign(data_ok=False)
+    meta, status["meta_refresh"] = load_meta(universe)
+    if close.empty:
+        raise RuntimeError("no prices downloaded for any ticker")
+    out, as_of = compute(universe, meta, close, vol)
 
-    n_ok = int(out["data_ok"].sum())
+    n_ok = int((out["data_ok"] == "TRUE").sum())
     fail_rate = 1 - n_ok / len(out)
-    as_of = out["as_of_date"].dropna().max() if "as_of_date" in out else None
+    missing_lists = [k for k, v in sources.items() if v["source"] == "none"]
+    status.update({
+        "as_of_date": as_of,
+        "tickers_attempted": len(out),
+        "tickers_ok": n_ok,
+        "fail_rate": round(fail_rate, 4),
+        "failed": out.loc[out["data_ok"] == "FALSE", "ticker"].tolist(),
+        "failures": out.loc[out["data_ok"] == "FALSE", ["ticker", "data_issue"]]
+                       .rename(columns={"data_issue": "issue"}).to_dict("records"),
+    })
+    reasons = []
+    if fail_rate > FAIL_THRESHOLD:
+        reasons.append(f"{fail_rate:.1%} of tickers failed (threshold {FAIL_THRESHOLD:.0%})")
+    if missing_lists:
+        reasons.append(f"constituent list unavailable: {', '.join(missing_lists)}")
 
-    out.to_csv(DATA / "latest.csv", index=False, float_format="%.6g")
-    if as_of:
-        out.to_csv(HIST / f"{as_of}.csv", index=False, float_format="%.6g")
+    if n_ok / len(out) < MIN_OK_TO_PUBLISH:
+        reasons.append(f"only {n_ok}/{len(out)} ok; latest.csv not overwritten")
+        status["latest_written"] = False
+    else:
+        out.to_csv(DATA / ("test_latest.csv" if args.limit else "latest.csv"),
+                   index=False, float_format="%.6g")
+        if as_of and not args.limit:
+            out.to_csv(HIST / f"{as_of}.csv", index=False, float_format="%.6g")
+        status["latest_written"] = True
     cutoff = dt.date.today() - dt.timedelta(days=HISTORY_DAYS)
     for f in HIST.glob("*.csv"):
         try:
@@ -265,22 +496,38 @@ def main():
                 f.unlink()
         except ValueError:
             pass
+    return reasons
 
-    status = {
-        "run_started_utc": started.isoformat(timespec="seconds"),
-        "run_finished_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-        "as_of_date": as_of,
-        "tickers_attempted": len(out),
-        "tickers_ok": n_ok,
-        "fail_rate": round(fail_rate, 4),
-        "failed": out.loc[~out["data_ok"].astype(bool), "ticker"].tolist()[:200],
-        "degraded": fail_rate > FAIL_THRESHOLD,
-        "yfinance_version": yf.__version__,
-    }
-    (DATA / "status.json").write_text(json.dumps(status, indent=2))
-    print(json.dumps({k: v for k, v in status.items() if k != "failed"}, indent=2))
-    if status["degraded"]:
-        sys.exit(1)  # data is still written and committed; non-zero exit triggers GitHub's failure email
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=0, help="only the first N stocks (testing)")
+    args = ap.parse_args()
+
+    DATA.mkdir(exist_ok=True)
+    HIST.mkdir(exist_ok=True)
+    started = dt.datetime.now(dt.timezone.utc)
+    status = {"run_started_utc": started.isoformat(timespec="seconds"), "as_of_date": None,
+              "tickers_attempted": 0, "tickers_ok": 0, "fail_rate": 1.0, "failed": [],
+              "latest_written": False}
+    try:
+        reasons = run(args, status)
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        reasons = [f"crash: {type(e).__name__}: {e}"]
+    status["degraded"] = bool(reasons)
+    status["ok"] = not reasons
+    status["failure_reason"] = "; ".join(reasons) or None
+    status["limit"] = args.limit or None
+    status["run_finished_utc"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    status["yfinance_version"] = yf.__version__
+    status["pandas_version"] = pd.__version__
+    # --limit test runs never touch the files the scanner reads
+    (DATA / ("test_status.json" if args.limit else "status.json")).write_text(json.dumps(status, indent=2) + "\n")
+    log(json.dumps({k: v for k, v in status.items() if k not in ("failed", "failures")}))
+    if reasons:
+        log(f"DEGRADED: {status['failure_reason']}")
+        sys.exit(1)  # data that arrived is still committed; non-zero exit -> GitHub failure email
 
 
 if __name__ == "__main__":

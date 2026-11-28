@@ -2,11 +2,13 @@ name: Daily price screen
 
 on:
   schedule:
-    - cron: "15 22 * * 1-5"   # 22:15 UTC, Mon-Fri, after the US close (21:15 UK in summer is still after close)
+    # 22:15 UTC Mon-Fri = 22:15 UK in winter, 23:15 UK in summer (BST).
+    # The US close is 21:00 UTC in winter and 20:00 UTC in summer, so this runs after it all year.
+    - cron: "15 22 * * 1-5"
   workflow_dispatch:
     inputs:
       limit:
-        description: "Only the first N stocks (blank = full run)"
+        description: "Test run: only the first N stocks, written to data/test_*.* (blank = full run)"
         required: false
         default: ""
 
@@ -20,7 +22,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -45,15 +47,28 @@ jobs:
           git config user.name "price-screen-bot"
           git config user.email "actions@users.noreply.github.com"
           git add data tickers
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "data: $(jq -r .as_of_date data/status.json)"
-            git push
+          # status.json changes every run. On a healthy run, only commit if something else changed
+          # (e.g. not on a US holiday). On a degraded run, always commit so the flag is visible.
+          if git diff --cached --quiet -- . ':(exclude)data/status.json' && [ "${{ steps.fetch.outputs.degraded }}" != "1" ]; then
+            echo "No data changes to commit"
+            exit 0
           fi
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          DATE=$(jq -r '.as_of_date // empty' data/status.json 2>/dev/null)
+          git commit -m "data: ${DATE:-$(date -u +%F)}"
+          for i in 1 2 3 4; do
+            if git push; then exit 0; fi
+            sleep $((i * 5))
+            git pull --rebase
+          done
+          echo "::error::git push failed after 4 attempts"
+          exit 1
 
       - name: Flag degraded run
         if: steps.fetch.outputs.degraded == '1'
         run: |
-          echo "More than 10% of tickers failed; see data/status.json" >&2
+          echo "::error::Run degraded: $(jq -r '.failure_reason // "fetch.py crashed"' data/status.json 2>/dev/null)"
           exit 1
