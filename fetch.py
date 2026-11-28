@@ -44,6 +44,7 @@ SECTOR_ETF = {
 BATCH = 100
 HISTORY_DAYS = 90
 META_MAX_AGE_DAYS = 7
+META_PER_RUN = 400
 FAIL_THRESHOLD = 0.10
 
 
@@ -53,17 +54,27 @@ def yahoo_symbol(t: str) -> str:
 
 # ---------- universe ----------
 
-def _wiki_table(url: str, symbol_cols, sector_cols):
+def _flat(c):
+    return " ".join(str(x) for x in c) if isinstance(c, tuple) else str(c)
+
+
+def _wiki_table(url: str, *_ignored):
+    """Find the constituents table: a column containing 'ticker' or 'symbol' and 90+ rows."""
     html = requests.get(url, headers=HEADERS, timeout=30).text
+    seen = []
     for tbl in pd.read_html(io.StringIO(html)):
-        cols = {str(c).strip(): c for c in tbl.columns}
-        sym = next((cols[c] for c in symbol_cols if c in cols), None)
-        sec = next((cols[c] for c in sector_cols if c in cols), None)
-        if sym is not None and len(tbl) > 50:
-            out = pd.DataFrame({"ticker": tbl[sym].astype(str)})
-            out["sector"] = tbl[sec].astype(str) if sec is not None else ""
-            return out
-    raise ValueError(f"no constituent table found at {url}")
+        names = {_flat(c).strip().lower(): c for c in tbl.columns}
+        seen.append(list(names)[:6])
+        sym = next((c for n, c in names.items() if "ticker" in n or n.startswith("symbol")), None)
+        if sym is None or len(tbl) < 90:
+            continue
+        sec = next((c for n, c in names.items() if "sector" in n or "industry" in n), None)
+        com = next((c for n, c in names.items() if n in ("security", "company", "company name")), None)
+        out = pd.DataFrame({"ticker": tbl[sym].astype(str).str.strip()})
+        out["sector"] = tbl[sec].astype(str) if sec is not None else ""
+        out["name"] = tbl[com].astype(str) if com is not None else ""
+        return out
+    raise ValueError(f"no constituent table found at {url}; table headers seen: {seen[:8]}")
 
 
 def load_list(name: str, fetcher) -> pd.DataFrame:
@@ -79,23 +90,23 @@ def load_list(name: str, fetcher) -> pd.DataFrame:
         print(f"[warn] {name}: live fetch failed ({e}); using cache", file=sys.stderr)
         if not cache.exists():
             print(f"[warn] {name}: no cache yet; skipping this list", file=sys.stderr)
-            return pd.DataFrame(columns=["ticker", "sector"])
+            return pd.DataFrame(columns=["ticker", "sector", "name"])
         df = pd.read_csv(cache)
         if "Symbol" in df.columns:  # seed file format
-            df = df.rename(columns={"Symbol": "ticker", "GICS Sector": "sector"})
-        return df[["ticker", "sector"]]
+            df = df.rename(columns={"Symbol": "ticker", "GICS Sector": "sector", "Security": "name"})
+        if "name" not in df.columns:
+            df["name"] = ""
+        return df[["ticker", "sector", "name"]]
 
 
 def build_universe() -> pd.DataFrame:
     sp500 = load_list("sp500", lambda: pd.read_csv(
         "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
-    ).rename(columns={"Symbol": "ticker", "GICS Sector": "sector"})[["ticker", "sector"]])
+    ).rename(columns={"Symbol": "ticker", "GICS Sector": "sector", "Security": "name"})[["ticker", "sector", "name"]])
     sp400 = load_list("sp400", lambda: _wiki_table(
-        "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
-        ["Symbol", "Ticker symbol", "Ticker"], ["GICS Sector", "GICS sector"]))
+        "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies"))
     ndx = load_list("nasdaq100", lambda: _wiki_table(
-        "https://en.wikipedia.org/wiki/Nasdaq-100",
-        ["Ticker", "Symbol"], ["GICS Sector", "GICS sector", "ICB Industry[14]", "ICB Industry"]))
+        "https://en.wikipedia.org/wiki/Nasdaq-100"))
 
     parts = []
     for df, idx in ((sp500, "SP500"), (sp400, "SP400"), (ndx, "NDX100")):
@@ -106,46 +117,48 @@ def build_universe() -> pd.DataFrame:
     stocks["ticker"] = stocks["ticker"].map(yahoo_symbol)
     # keep the first (S&P) sector label when a ticker is in several lists
     stocks = stocks.groupby("ticker", as_index=False).agg(
-        sector=("sector", "first"), index=("index", lambda s: "+".join(sorted(set(s)))))
+        sector=("sector", "first"), name=("name", "first"),
+        index=("index", lambda s: "+".join(sorted(set(s)))))
     stocks["type"] = "Stock"
-    etfs = pd.DataFrame({"ticker": ETFS, "sector": "ETF", "index": "ETF", "type": "ETF"})
+    etfs = pd.DataFrame({"ticker": ETFS, "sector": "ETF", "name": "", "index": "ETF", "type": "ETF"})
     return pd.concat([stocks, etfs], ignore_index=True)
 
 
 # ---------- metadata (name, market cap), refreshed weekly ----------
 
 def load_meta(tickers) -> pd.DataFrame:
+    """Shares outstanding per stock (for market cap). Refreshed weekly, filled gradually.
+
+    Yahoo rate-limits per-ticker lookups, so each run does at most META_PER_RUN,
+    oldest first, and stops at the first rate-limit error. Failed lookups are not
+    stored, so they are retried on the next run.
+    """
     path = TICK / "meta.csv"
-    meta = pd.read_csv(path) if path.exists() else pd.DataFrame(
-        columns=["ticker", "name", "shares", "updated"])
+    meta = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=["ticker", "shares", "updated"])
+    meta = meta.dropna(subset=["shares"])
+    meta = meta[[c for c in ("ticker", "shares", "updated") if c in meta.columns]]
     today = dt.date.today()
-    if not meta.empty:
-        age = (today - pd.to_datetime(meta["updated"]).dt.date).apply(lambda x: x.days)
-        fresh = set(meta.loc[age <= META_MAX_AGE_DAYS, "ticker"])
-    else:
-        fresh = set()
-    todo = [t for t in tickers if t not in fresh]
-    rows = []
-    for i, t in enumerate(todo):
-        name, shares = "", np.nan
+    last = dict(zip(meta["ticker"], pd.to_datetime(meta["updated"]).dt.date))
+    due = [t for t in tickers if t not in last or (today - last[t]).days > META_MAX_AGE_DAYS]
+    due.sort(key=lambda t: last.get(t, dt.date.min))  # missing first, then oldest
+    rows, limited = [], False
+    for t in due[:META_PER_RUN]:
         try:
-            tk = yf.Ticker(t)
-            fi = tk.fast_info
-            shares = float(getattr(fi, "shares", np.nan) or np.nan)
-            try:
-                info = tk.get_info()
-                name = info.get("shortName") or info.get("longName") or ""
-            except Exception:  # noqa: BLE001
-                pass
+            shares = yf.Ticker(t).fast_info.shares
+            if shares:
+                rows.append({"ticker": t, "shares": float(shares), "updated": today.isoformat()})
         except Exception as e:  # noqa: BLE001
-            print(f"[warn] meta {t}: {e}", file=sys.stderr)
-        rows.append({"ticker": t, "name": name, "shares": shares, "updated": today.isoformat()})
-        if i % 50 == 49:
-            time.sleep(2)
+            msg = str(e)
+            print(f"[warn] meta {t}: {msg[:80]}", file=sys.stderr)
+            if "Too Many Requests" in msg or "Rate limit" in msg:
+                limited = True
+                break
+        time.sleep(0.3)
     if rows:
         new = pd.DataFrame(rows)
         meta = pd.concat([meta[~meta["ticker"].isin(new["ticker"])], new], ignore_index=True)
         meta.to_csv(path, index=False)
+    print(f"meta: {len(rows)} refreshed, {len(due) - len(rows)} still due, rate_limited={limited}")
     return meta
 
 
@@ -184,7 +197,8 @@ def compute(universe, meta, close, vol) -> pd.DataFrame:
     rows = []
     for _, u in universe.iterrows():
         t = u["ticker"]
-        rec = {"ticker": t, "type": u["type"], "sector": u["sector"], "index": u["index"]}
+        rec = {"ticker": t, "name": u.get("name", ""), "type": u["type"],
+               "sector": u["sector"], "index": u["index"]}
         s = close[t].dropna() if t in close.columns else pd.Series(dtype=float)
         ok = len(s) >= 25 and s.index.max() == last_date
         rec["data_ok"] = bool(ok)
@@ -212,7 +226,6 @@ def compute(universe, meta, close, vol) -> pd.DataFrame:
     out = pd.DataFrame(rows)
 
     m = meta.set_index("ticker")
-    out["name"] = out["ticker"].map(m["name"]) if "name" in m else ""
     shares = out["ticker"].map(m["shares"]) if "shares" in m else np.nan
     out["mkt_cap_bn"] = np.where(out["type"] == "Stock", out["close"] * shares / 1e9, np.nan)
 
