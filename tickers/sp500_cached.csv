@@ -1,504 +1,504 @@
-ticker,sector
-MMM,Industrials
-AOS,Industrials
-ABT,Health Care
-ABBV,Health Care
-ACN,Information Technology
-ADBE,Information Technology
-AMD,Information Technology
-AES,Utilities
-AFL,Financials
-A,Health Care
-APD,Materials
-ABNB,Consumer Discretionary
-AKAM,Information Technology
-ALB,Materials
-ARE,Real Estate
-ALGN,Health Care
-ALLE,Industrials
-LNT,Utilities
-ALL,Financials
-GOOGL,Communication Services
-GOOG,Communication Services
-MO,Consumer Staples
-AMZN,Consumer Discretionary
-AMCR,Materials
-AEE,Utilities
-AEP,Utilities
-AXP,Financials
-AIG,Financials
-AMT,Real Estate
-AWK,Utilities
-AMP,Financials
-AME,Industrials
-AMGN,Health Care
-APH,Information Technology
-ADI,Information Technology
-AON,Financials
-APA,Energy
-APO,Financials
-AAPL,Information Technology
-AMAT,Information Technology
-APP,Communication Services
-APTV,Consumer Discretionary
-ACGL,Financials
-ADM,Consumer Staples
-ARES,Financials
-ANET,Information Technology
-AJG,Financials
-AIZ,Financials
-T,Communication Services
-ATO,Utilities
-ADSK,Information Technology
-ADP,Industrials
-AZO,Consumer Discretionary
-AVY,Materials
-AXON,Industrials
-BKR,Energy
-BALL,Materials
-BAC,Financials
-BAX,Health Care
-BDX,Health Care
-BRK.B,Financials
-BBY,Consumer Discretionary
-TECH,Health Care
-BIIB,Health Care
-BLK,Financials
-BX,Financials
-XYZ,Financials
-BE,Industrials
-BNY,Financials
-BA,Industrials
-BKNG,Consumer Discretionary
-BSX,Health Care
-BMY,Health Care
-AVGO,Information Technology
-BR,Industrials
-BRO,Financials
-BF.B,Consumer Staples
-BG,Consumer Staples
-BXP,Real Estate
-CHRW,Industrials
-CDNS,Information Technology
-CPT,Real Estate
-COF,Financials
-CAH,Health Care
-CCL,Consumer Discretionary
-CARR,Industrials
-CVNA,Consumer Discretionary
-CASY,Consumer Staples
-CAT,Industrials
-CBOE,Financials
-CBRE,Real Estate
-CDW,Information Technology
-COR,Health Care
-CNC,Health Care
-CNP,Utilities
-CF,Materials
-CRL,Health Care
-SCHW,Financials
-CHTR,Communication Services
-CVX,Energy
-CMG,Consumer Discretionary
-CB,Financials
-CHD,Consumer Staples
-CIEN,Information Technology
-CI,Health Care
-CINF,Financials
-CTAS,Industrials
-CSCO,Information Technology
-C,Financials
-CFG,Financials
-CLX,Consumer Staples
-CME,Financials
-CMS,Utilities
-KO,Consumer Staples
-CTSH,Information Technology
-COHR,Information Technology
-COIN,Financials
-CL,Consumer Staples
-CMCSA,Communication Services
-FIX,Industrials
-COP,Energy
-ED,Utilities
-STZ,Consumer Staples
-CEG,Utilities
-COO,Health Care
-CPRT,Industrials
-GLW,Information Technology
-CPAY,Financials
-CSGP,Real Estate
-COST,Consumer Staples
-CRH,Materials
-CRWD,Information Technology
-CCI,Real Estate
-CSX,Industrials
-CMI,Industrials
-CVS,Health Care
-DHR,Health Care
-DRI,Consumer Discretionary
-DDOG,Information Technology
-DVA,Health Care
-DECK,Consumer Discretionary
-DE,Industrials
-DELL,Information Technology
-DAL,Industrials
-DVN,Energy
-DXCM,Health Care
-FANG,Energy
-DLR,Real Estate
-DG,Consumer Staples
-DLTR,Consumer Staples
-D,Utilities
-DPZ,Consumer Discretionary
-DASH,Consumer Discretionary
-DOV,Industrials
-DOW,Materials
-DHI,Consumer Discretionary
-DTE,Utilities
-DUK,Utilities
-DD,Industrials
-ETN,Industrials
-EBAY,Consumer Discretionary
-ECHO,Communication Services
-ECL,Materials
-EIX,Utilities
-EW,Health Care
-ELV,Health Care
-EME,Industrials
-EMR,Industrials
-ETR,Utilities
-EOG,Energy
-EQT,Energy
-EFX,Industrials
-EQIX,Real Estate
-ERIE,Financials
-ESS,Real Estate
-EL,Consumer Staples
-EG,Financials
-EVRG,Utilities
-P,Information Technology
-ES,Utilities
-EXC,Utilities
-EXE,Energy
-EXPE,Consumer Discretionary
-EXPD,Industrials
-EXR,Real Estate
-XOM,Energy
-FFIV,Information Technology
-FDS,Financials
-FICO,Information Technology
-FAST,Industrials
-FRT,Real Estate
-FDX,Industrials
-FDXF,Industrials
-FERG,Industrials
-FIS,Financials
-FITB,Financials
-FSLR,Information Technology
-FE,Utilities
-FISV,Financials
-FLEX,Information Technology
-F,Consumer Discretionary
-FTNT,Information Technology
-FTV,Industrials
-FOXA,Communication Services
-FOX,Communication Services
-BEN,Financials
-FCX,Materials
-GRMN,Consumer Discretionary
-IT,Information Technology
-GE,Industrials
-GEHC,Health Care
-GEV,Industrials
-GEN,Information Technology
-GNRC,Industrials
-GD,Industrials
-GIS,Consumer Staples
-GM,Consumer Discretionary
-GPC,Consumer Discretionary
-GILD,Health Care
-GPN,Financials
-GL,Financials
-GDDY,Information Technology
-GS,Financials
-HAL,Energy
-HIG,Financials
-HAS,Consumer Discretionary
-HCA,Health Care
-DOC,Real Estate
-HSIC,Health Care
-HSY,Consumer Staples
-HPE,Information Technology
-HLT,Consumer Discretionary
-HD,Consumer Discretionary
-HONA,Industrials
-HON,Industrials
-HRL,Consumer Staples
-HST,Real Estate
-HWM,Industrials
-HPQ,Information Technology
-HUBB,Industrials
-HUM,Health Care
-HBAN,Financials
-HII,Industrials
-IBM,Information Technology
-IEX,Industrials
-IDXX,Health Care
-ITW,Industrials
-ILMN,Health Care
-INCY,Health Care
-IR,Industrials
-PODD,Health Care
-INTC,Information Technology
-IBKR,Financials
-ICE,Financials
-IFF,Materials
-IP,Materials
-INTU,Information Technology
-ISRG,Health Care
-IVZ,Financials
-INVH,Real Estate
-IQV,Health Care
-IRM,Real Estate
-JBHT,Industrials
-JBL,Information Technology
-JKHY,Financials
-J,Industrials
-JNJ,Health Care
-JCI,Industrials
-JPM,Financials
-KDP,Consumer Staples
-KEY,Financials
-KEYS,Information Technology
-KMB,Consumer Staples
-KIM,Real Estate
-KMI,Energy
-KKR,Financials
-KLAC,Information Technology
-KHC,Consumer Staples
-KR,Consumer Staples
-LHX,Industrials
-LH,Health Care
-LRCX,Information Technology
-LVS,Consumer Discretionary
-LDOS,Industrials
-LEN,Consumer Discretionary
-LII,Industrials
-LLY,Health Care
-LIN,Materials
-LYV,Communication Services
-LMT,Industrials
-L,Financials
-LOW,Consumer Discretionary
-LULU,Consumer Discretionary
-LITE,Information Technology
-LYB,Materials
-MTB,Financials
-MPC,Energy
-MAR,Consumer Discretionary
-MRSH,Financials
-MLM,Materials
-MRVL,Information Technology
-MAS,Industrials
-MA,Financials
-MKC,Consumer Staples
-MCD,Consumer Discretionary
-MCK,Health Care
-MDT,Health Care
-MRK,Health Care
-META,Communication Services
-MET,Financials
-MTD,Health Care
-MGM,Consumer Discretionary
-MCHP,Information Technology
-MU,Information Technology
-MSFT,Information Technology
-MAA,Real Estate
-MRNA,Health Care
-MDLZ,Consumer Staples
-MPWR,Information Technology
-MNST,Consumer Staples
-MCO,Financials
-MS,Financials
-MOS,Materials
-MSI,Information Technology
-MSCI,Financials
-NDAQ,Financials
-NTAP,Information Technology
-NFLX,Communication Services
-NEM,Materials
-NWSA,Communication Services
-NWS,Communication Services
-NEE,Utilities
-NKE,Consumer Discretionary
-NI,Utilities
-NDSN,Industrials
-NSC,Industrials
-NTRS,Financials
-NOC,Industrials
-NCLH,Consumer Discretionary
-NRG,Utilities
-NUE,Materials
-NVDA,Information Technology
-NVR,Consumer Discretionary
-NXPI,Information Technology
-ORLY,Consumer Discretionary
-OXY,Energy
-OKTA,Information Technology
-ODFL,Industrials
-OMC,Communication Services
-ON,Information Technology
-OKE,Energy
-ORCL,Information Technology
-OTIS,Industrials
-PCAR,Industrials
-PKG,Materials
-PLTR,Information Technology
-PANW,Information Technology
-PH,Industrials
-PAYX,Industrials
-PYPL,Financials
-PNR,Industrials
-PEP,Consumer Staples
-PFE,Health Care
-PCG,Utilities
-PM,Consumer Staples
-PSX,Energy
-PNW,Utilities
-PNC,Financials
-PPG,Materials
-PPL,Utilities
-PFG,Financials
-PG,Consumer Staples
-PGR,Financials
-PLD,Real Estate
-PRU,Financials
-PTC,Information Technology
-PEG,Utilities
-PSA,Real Estate
-PHM,Consumer Discretionary
-Q,Information Technology
-QCOM,Information Technology
-PWR,Industrials
-DGX,Health Care
-RL,Consumer Discretionary
-RJF,Financials
-RDDT,Communication Services
-O,Real Estate
-REG,Real Estate
-REGN,Health Care
-RF,Financials
-RSG,Industrials
-RMD,Health Care
-RVTY,Health Care
-HOOD,Financials
-ROK,Industrials
-ROL,Industrials
-ROP,Information Technology
-ROST,Consumer Discretionary
-RCL,Consumer Discretionary
-RTX,Industrials
-SPGI,Financials
-CRM,Information Technology
-SNDK,Information Technology
-SBAC,Real Estate
-SLB,Energy
-STX,Information Technology
-SRE,Utilities
-NOW,Information Technology
-SHW,Materials
-SPG,Real Estate
-SKYD,Communication Services
-SWKS,Information Technology
-SJM,Consumer Staples
-SW,Materials
-SNA,Industrials
-SOLV,Health Care
-SO,Utilities
-LUV,Industrials
-SWK,Industrials
-SBUX,Consumer Discretionary
-STT,Financials
-STLD,Materials
-STE,Health Care
-SYK,Health Care
-SMCI,Information Technology
-SYF,Financials
-SNPS,Information Technology
-SYY,Consumer Staples
-TMUS,Communication Services
-TROW,Financials
-TTWO,Communication Services
-TPR,Consumer Discretionary
-TRGP,Energy
-TGT,Consumer Staples
-TEL,Information Technology
-TDY,Information Technology
-TER,Information Technology
-TSLA,Consumer Discretionary
-TXN,Information Technology
-TPL,Energy
-TXT,Industrials
-TMO,Health Care
-TJX,Consumer Discretionary
-TKO,Communication Services
-TSCO,Consumer Discretionary
-TT,Industrials
-TDG,Industrials
-TRV,Financials
-TRMB,Information Technology
-TFC,Financials
-TWLO,Information Technology
-TYL,Information Technology
-TSN,Consumer Staples
-USB,Financials
-UBER,Industrials
-UDR,Real Estate
-ULTA,Consumer Discretionary
-UNP,Industrials
-UAL,Industrials
-UPS,Industrials
-URI,Industrials
-UNH,Health Care
-UHS,Health Care
-VLO,Energy
-VEEV,Health Care
-VTR,Real Estate
-VLTO,Industrials
-VRSN,Information Technology
-VRSK,Industrials
-VZ,Communication Services
-VRTX,Health Care
-VRT,Industrials
-VTRS,Health Care
-VICI,Real Estate
-V,Financials
-VST,Utilities
-VMRK,Real Estate
-VMC,Materials
-VYLR,Consumer Staples
-WRB,Financials
-GWW,Industrials
-WAB,Industrials
-WMT,Consumer Staples
-DIS,Communication Services
-WM,Industrials
-WAT,Health Care
-WEC,Utilities
-WFC,Financials
-WELL,Real Estate
-WST,Health Care
-WDC,Information Technology
-WY,Real Estate
-WSM,Consumer Discretionary
-WMB,Energy
-WTW,Financials
-WDAY,Information Technology
-WYNN,Consumer Discretionary
-XEL,Utilities
-XYL,Industrials
-YUM,Consumer Discretionary
-ZBRA,Information Technology
-ZBH,Health Care
-ZTS,Health Care
+ticker,sector,name
+MMM,Industrials,3M
+AOS,Industrials,A. O. Smith
+ABT,Health Care,Abbott Laboratories
+ABBV,Health Care,AbbVie
+ACN,Information Technology,Accenture
+ADBE,Information Technology,Adobe Inc.
+AMD,Information Technology,Advanced Micro Devices
+AES,Utilities,AES Corporation
+AFL,Financials,Aflac
+A,Health Care,Agilent Technologies
+APD,Materials,Air Products
+ABNB,Consumer Discretionary,Airbnb
+AKAM,Information Technology,Akamai Technologies
+ALB,Materials,Albemarle Corporation
+ARE,Real Estate,Alexandria Real Estate Equities
+ALGN,Health Care,Align Technology
+ALLE,Industrials,Allegion
+LNT,Utilities,Alliant Energy
+ALL,Financials,Allstate
+GOOGL,Communication Services,Alphabet Inc. (Class A)
+GOOG,Communication Services,Alphabet Inc. (Class C)
+MO,Consumer Staples,Altria
+AMZN,Consumer Discretionary,Amazon
+AMCR,Materials,Amcor
+AEE,Utilities,Ameren
+AEP,Utilities,American Electric Power
+AXP,Financials,American Express
+AIG,Financials,American International Group
+AMT,Real Estate,American Tower
+AWK,Utilities,American Water Works
+AMP,Financials,Ameriprise Financial
+AME,Industrials,Ametek
+AMGN,Health Care,Amgen
+APH,Information Technology,Amphenol
+ADI,Information Technology,Analog Devices
+AON,Financials,Aon plc
+APA,Energy,APA Corporation
+APO,Financials,Apollo Global Management
+AAPL,Information Technology,Apple Inc.
+AMAT,Information Technology,Applied Materials
+APP,Communication Services,AppLovin
+APTV,Consumer Discretionary,Aptiv
+ACGL,Financials,Arch Capital Group
+ADM,Consumer Staples,Archer Daniels Midland
+ARES,Financials,Ares Management
+ANET,Information Technology,Arista Networks
+AJG,Financials,Arthur J. Gallagher & Co.
+AIZ,Financials,Assurant
+T,Communication Services,AT&T
+ATO,Utilities,Atmos Energy
+ADSK,Information Technology,Autodesk
+ADP,Industrials,Automatic Data Processing
+AZO,Consumer Discretionary,AutoZone
+AVY,Materials,Avery Dennison
+AXON,Industrials,Axon Enterprise
+BKR,Energy,Baker Hughes
+BALL,Materials,Ball Corporation
+BAC,Financials,Bank of America
+BAX,Health Care,Baxter International
+BDX,Health Care,Becton Dickinson
+BRK.B,Financials,Berkshire Hathaway
+BBY,Consumer Discretionary,Best Buy
+TECH,Health Care,Bio-Techne
+BIIB,Health Care,Biogen
+BLK,Financials,BlackRock
+BX,Financials,Blackstone Inc.
+XYZ,Financials,"Block, Inc."
+BE,Industrials,Bloom Energy
+BNY,Financials,BNY Mellon
+BA,Industrials,Boeing
+BKNG,Consumer Discretionary,Booking Holdings
+BSX,Health Care,Boston Scientific
+BMY,Health Care,Bristol Myers Squibb
+AVGO,Information Technology,Broadcom
+BR,Industrials,Broadridge Financial Solutions
+BRO,Financials,Brown & Brown
+BF.B,Consumer Staples,Brown–Forman
+BG,Consumer Staples,Bunge Global
+BXP,Real Estate,"BXP, Inc."
+CHRW,Industrials,C.H. Robinson
+CDNS,Information Technology,Cadence Design Systems
+CPT,Real Estate,Camden Property Trust
+COF,Financials,Capital One
+CAH,Health Care,Cardinal Health
+CCL,Consumer Discretionary,Carnival Corporation
+CARR,Industrials,Carrier Global
+CVNA,Consumer Discretionary,Carvana
+CASY,Consumer Staples,Casey's
+CAT,Industrials,Caterpillar Inc.
+CBOE,Financials,Cboe Global Markets
+CBRE,Real Estate,CBRE Group
+CDW,Information Technology,CDW Corporation
+COR,Health Care,Cencora
+CNC,Health Care,Centene Corporation
+CNP,Utilities,CenterPoint Energy
+CF,Materials,CF Industries
+CRL,Health Care,Charles River Laboratories
+SCHW,Financials,Charles Schwab Corporation
+CHTR,Communication Services,Charter Communications
+CVX,Energy,Chevron Corporation
+CMG,Consumer Discretionary,Chipotle Mexican Grill
+CB,Financials,Chubb Limited
+CHD,Consumer Staples,Church & Dwight
+CIEN,Information Technology,Ciena
+CI,Health Care,Cigna
+CINF,Financials,Cincinnati Financial
+CTAS,Industrials,Cintas
+CSCO,Information Technology,Cisco
+C,Financials,Citigroup
+CFG,Financials,Citizens Financial Group
+CLX,Consumer Staples,Clorox
+CME,Financials,CME Group
+CMS,Utilities,CMS Energy
+KO,Consumer Staples,Coca-Cola Company (The)
+CTSH,Information Technology,Cognizant
+COHR,Information Technology,Coherent Corp.
+COIN,Financials,Coinbase
+CL,Consumer Staples,Colgate-Palmolive
+CMCSA,Communication Services,Comcast
+FIX,Industrials,Comfort Systems USA
+COP,Energy,ConocoPhillips
+ED,Utilities,Consolidated Edison
+STZ,Consumer Staples,Constellation Brands
+CEG,Utilities,Constellation Energy
+COO,Health Care,Cooper Companies (The)
+CPRT,Industrials,Copart
+GLW,Information Technology,Corning Inc.
+CPAY,Financials,Corpay
+CSGP,Real Estate,CoStar Group
+COST,Consumer Staples,Costco
+CRH,Materials,CRH plc
+CRWD,Information Technology,CrowdStrike
+CCI,Real Estate,Crown Castle
+CSX,Industrials,CSX Corporation
+CMI,Industrials,Cummins
+CVS,Health Care,CVS Health
+DHR,Health Care,Danaher Corporation
+DRI,Consumer Discretionary,Darden Restaurants
+DDOG,Information Technology,Datadog
+DVA,Health Care,DaVita
+DECK,Consumer Discretionary,Deckers Brands
+DE,Industrials,Deere & Company
+DELL,Information Technology,Dell Technologies
+DAL,Industrials,Delta Air Lines
+DVN,Energy,Devon Energy
+DXCM,Health Care,Dexcom
+FANG,Energy,Diamondback Energy
+DLR,Real Estate,Digital Realty
+DG,Consumer Staples,Dollar General
+DLTR,Consumer Staples,Dollar Tree
+D,Utilities,Dominion Energy
+DPZ,Consumer Discretionary,Domino's
+DASH,Consumer Discretionary,DoorDash
+DOV,Industrials,Dover Corporation
+DOW,Materials,Dow Inc.
+DHI,Consumer Discretionary,D. R. Horton
+DTE,Utilities,DTE Energy
+DUK,Utilities,Duke Energy
+DD,Industrials,DuPont
+ETN,Industrials,Eaton Corporation
+EBAY,Consumer Discretionary,eBay Inc.
+ECHO,Communication Services,EchoStar
+ECL,Materials,Ecolab
+EIX,Utilities,Edison International
+EW,Health Care,Edwards Lifesciences
+ELV,Health Care,Elevance Health
+EME,Industrials,Emcor
+EMR,Industrials,Emerson Electric
+ETR,Utilities,Entergy
+EOG,Energy,EOG Resources
+EQT,Energy,EQT Corporation
+EFX,Industrials,Equifax
+EQIX,Real Estate,Equinix
+ERIE,Financials,Erie Indemnity
+ESS,Real Estate,Essex Property Trust
+EL,Consumer Staples,Estée Lauder Companies (The)
+EG,Financials,Everest Group
+EVRG,Utilities,Evergy
+P,Information Technology,Everpure
+ES,Utilities,Eversource Energy
+EXC,Utilities,Exelon
+EXE,Energy,Expand Energy
+EXPE,Consumer Discretionary,Expedia Group
+EXPD,Industrials,Expeditors International
+EXR,Real Estate,Extra Space Storage
+XOM,Energy,ExxonMobil
+FFIV,Information Technology,"F5, Inc."
+FDS,Financials,FactSet
+FICO,Information Technology,Fair Isaac
+FAST,Industrials,Fastenal
+FRT,Real Estate,Federal Realty Investment Trust
+FDX,Industrials,FedEx
+FDXF,Industrials,FedEx Freight
+FERG,Industrials,Ferguson Enterprises
+FIS,Financials,Fidelity National Information Services
+FITB,Financials,Fifth Third Bancorp
+FSLR,Information Technology,First Solar
+FE,Utilities,FirstEnergy
+FISV,Financials,Fiserv
+FLEX,Information Technology,Flex Ltd.
+F,Consumer Discretionary,Ford Motor Company
+FTNT,Information Technology,Fortinet
+FTV,Industrials,Fortive
+FOXA,Communication Services,Fox Corporation (Class A)
+FOX,Communication Services,Fox Corporation (Class B)
+BEN,Financials,Franklin Resources
+FCX,Materials,Freeport-McMoRan
+GRMN,Consumer Discretionary,Garmin
+IT,Information Technology,Gartner
+GE,Industrials,GE Aerospace
+GEHC,Health Care,GE HealthCare
+GEV,Industrials,GE Vernova
+GEN,Information Technology,Gen Digital
+GNRC,Industrials,Generac
+GD,Industrials,General Dynamics
+GIS,Consumer Staples,General Mills
+GM,Consumer Discretionary,General Motors
+GPC,Consumer Discretionary,Genuine Parts Company
+GILD,Health Care,Gilead Sciences
+GPN,Financials,Global Payments
+GL,Financials,Globe Life
+GDDY,Information Technology,GoDaddy
+GS,Financials,Goldman Sachs
+HAL,Energy,Halliburton
+HIG,Financials,Hartford (The)
+HAS,Consumer Discretionary,Hasbro
+HCA,Health Care,HCA Healthcare
+DOC,Real Estate,Healthpeak Properties
+HSIC,Health Care,Henry Schein
+HSY,Consumer Staples,Hershey Company (The)
+HPE,Information Technology,Hewlett Packard Enterprise
+HLT,Consumer Discretionary,Hilton Worldwide
+HD,Consumer Discretionary,Home Depot (The)
+HONA,Industrials,Honeywell Aerospace
+HON,Industrials,Honeywell Technologies
+HRL,Consumer Staples,Hormel Foods
+HST,Real Estate,Host Hotels & Resorts
+HWM,Industrials,Howmet Aerospace
+HPQ,Information Technology,HP Inc.
+HUBB,Industrials,Hubbell Incorporated
+HUM,Health Care,Humana
+HBAN,Financials,Huntington Bancshares
+HII,Industrials,Huntington Ingalls Industries
+IBM,Information Technology,IBM
+IEX,Industrials,IDEX Corporation
+IDXX,Health Care,Idexx Laboratories
+ITW,Industrials,Illinois Tool Works
+ILMN,Health Care,"Illumina, Inc."
+INCY,Health Care,Incyte
+IR,Industrials,Ingersoll Rand
+PODD,Health Care,Insulet Corporation
+INTC,Information Technology,Intel
+IBKR,Financials,Interactive Brokers
+ICE,Financials,Intercontinental Exchange
+IFF,Materials,International Flavors & Fragrances
+IP,Materials,International Paper
+INTU,Information Technology,Intuit
+ISRG,Health Care,Intuitive Surgical
+IVZ,Financials,Invesco
+INVH,Real Estate,Invitation Homes
+IQV,Health Care,IQVIA
+IRM,Real Estate,Iron Mountain
+JBHT,Industrials,J.B. Hunt
+JBL,Information Technology,Jabil
+JKHY,Financials,Jack Henry & Associates
+J,Industrials,Jacobs Solutions
+JNJ,Health Care,Johnson & Johnson
+JCI,Industrials,Johnson Controls
+JPM,Financials,JPMorgan Chase
+KDP,Consumer Staples,Keurig Dr Pepper
+KEY,Financials,KeyCorp
+KEYS,Information Technology,Keysight Technologies
+KMB,Consumer Staples,Kimberly-Clark
+KIM,Real Estate,Kimco Realty
+KMI,Energy,Kinder Morgan
+KKR,Financials,KKR & Co.
+KLAC,Information Technology,KLA Corporation
+KHC,Consumer Staples,Kraft Heinz
+KR,Consumer Staples,Kroger
+LHX,Industrials,L3Harris
+LH,Health Care,Labcorp
+LRCX,Information Technology,Lam Research
+LVS,Consumer Discretionary,Las Vegas Sands
+LDOS,Industrials,Leidos
+LEN,Consumer Discretionary,Lennar
+LII,Industrials,Lennox International
+LLY,Health Care,Lilly (Eli)
+LIN,Materials,Linde plc
+LYV,Communication Services,Live Nation Entertainment
+LMT,Industrials,Lockheed Martin
+L,Financials,Loews Corporation
+LOW,Consumer Discretionary,Lowe's
+LULU,Consumer Discretionary,Lululemon Athletica
+LITE,Information Technology,Lumentum
+LYB,Materials,LyondellBasell
+MTB,Financials,M&T Bank
+MPC,Energy,Marathon Petroleum
+MAR,Consumer Discretionary,Marriott International
+MRSH,Financials,Marsh McLennan
+MLM,Materials,Martin Marietta Materials
+MRVL,Information Technology,Marvell Technology
+MAS,Industrials,Masco
+MA,Financials,Mastercard
+MKC,Consumer Staples,McCormick & Company
+MCD,Consumer Discretionary,McDonald's
+MCK,Health Care,McKesson
+MDT,Health Care,Medtronic
+MRK,Health Care,Merck & Co.
+META,Communication Services,Meta Platforms
+MET,Financials,MetLife
+MTD,Health Care,Mettler Toledo
+MGM,Consumer Discretionary,MGM Resorts
+MCHP,Information Technology,Microchip Technology
+MU,Information Technology,Micron Technology
+MSFT,Information Technology,Microsoft
+MAA,Real Estate,Mid-America Apartment Communities
+MRNA,Health Care,Moderna
+MDLZ,Consumer Staples,Mondelez International
+MPWR,Information Technology,Monolithic Power Systems
+MNST,Consumer Staples,Monster Beverage
+MCO,Financials,Moody's Corporation
+MS,Financials,Morgan Stanley
+MOS,Materials,Mosaic Company (The)
+MSI,Information Technology,Motorola Solutions
+MSCI,Financials,MSCI
+NDAQ,Financials,"Nasdaq, Inc."
+NTAP,Information Technology,NetApp
+NFLX,Communication Services,Netflix
+NEM,Materials,Newmont
+NWSA,Communication Services,News Corp (Class A)
+NWS,Communication Services,News Corp (Class B)
+NEE,Utilities,NextEra Energy
+NKE,Consumer Discretionary,"Nike, Inc."
+NI,Utilities,NiSource
+NDSN,Industrials,Nordson Corporation
+NSC,Industrials,Norfolk Southern
+NTRS,Financials,Northern Trust
+NOC,Industrials,Northrop Grumman
+NCLH,Consumer Discretionary,Norwegian Cruise Line Holdings
+NRG,Utilities,NRG Energy
+NUE,Materials,Nucor
+NVDA,Information Technology,Nvidia
+NVR,Consumer Discretionary,"NVR, Inc."
+NXPI,Information Technology,NXP Semiconductors
+ORLY,Consumer Discretionary,O'Reilly Automotive
+OXY,Energy,Occidental Petroleum
+OKTA,Information Technology,"Okta, Inc."
+ODFL,Industrials,Old Dominion
+OMC,Communication Services,Omnicom Group
+ON,Information Technology,ON Semiconductor
+OKE,Energy,Oneok
+ORCL,Information Technology,Oracle Corporation
+OTIS,Industrials,Otis Worldwide
+PCAR,Industrials,Paccar
+PKG,Materials,Packaging Corporation of America
+PLTR,Information Technology,Palantir Technologies
+PANW,Information Technology,Palo Alto Networks
+PH,Industrials,Parker Hannifin
+PAYX,Industrials,Paychex
+PYPL,Financials,PayPal
+PNR,Industrials,Pentair
+PEP,Consumer Staples,PepsiCo
+PFE,Health Care,Pfizer
+PCG,Utilities,PG&E Corporation
+PM,Consumer Staples,Philip Morris International
+PSX,Energy,Phillips 66
+PNW,Utilities,Pinnacle West Capital
+PNC,Financials,PNC Financial Services
+PPG,Materials,PPG Industries
+PPL,Utilities,PPL Corporation
+PFG,Financials,Principal Financial Group
+PG,Consumer Staples,Procter & Gamble
+PGR,Financials,Progressive Corporation
+PLD,Real Estate,Prologis
+PRU,Financials,Prudential Financial
+PTC,Information Technology,PTC Inc.
+PEG,Utilities,Public Service Enterprise Group
+PSA,Real Estate,Public Storage
+PHM,Consumer Discretionary,PulteGroup
+Q,Information Technology,Qnity Electronics
+QCOM,Information Technology,Qualcomm
+PWR,Industrials,Quanta Services
+DGX,Health Care,Quest Diagnostics
+RL,Consumer Discretionary,Ralph Lauren Corporation
+RJF,Financials,Raymond James Financial
+RDDT,Communication Services,Reddit
+O,Real Estate,Realty Income
+REG,Real Estate,Regency Centers
+REGN,Health Care,Regeneron Pharmaceuticals
+RF,Financials,Regions Financial Corporation
+RSG,Industrials,Republic Services
+RMD,Health Care,ResMed
+RVTY,Health Care,Revvity
+HOOD,Financials,Robinhood Markets
+ROK,Industrials,Rockwell Automation
+ROL,Industrials,"Rollins, Inc."
+ROP,Information Technology,Roper Technologies
+ROST,Consumer Discretionary,Ross Stores
+RCL,Consumer Discretionary,Royal Caribbean Group
+RTX,Industrials,RTX Corporation
+SPGI,Financials,S&P Global
+CRM,Information Technology,Salesforce
+SNDK,Information Technology,Sandisk
+SBAC,Real Estate,SBA Communications
+SLB,Energy,Schlumberger
+STX,Information Technology,Seagate Technology
+SRE,Utilities,Sempra
+NOW,Information Technology,ServiceNow
+SHW,Materials,Sherwin-Williams
+SPG,Real Estate,Simon Property Group
+SKYD,Communication Services,Skydance
+SWKS,Information Technology,Skyworks Solutions
+SJM,Consumer Staples,J.M. Smucker Company (The)
+SW,Materials,Smurfit Westrock
+SNA,Industrials,Snap-on
+SOLV,Health Care,Solventum
+SO,Utilities,Southern Company
+LUV,Industrials,Southwest Airlines
+SWK,Industrials,Stanley Black & Decker
+SBUX,Consumer Discretionary,Starbucks
+STT,Financials,State Street Corporation
+STLD,Materials,Steel Dynamics
+STE,Health Care,Steris
+SYK,Health Care,Stryker Corporation
+SMCI,Information Technology,Supermicro
+SYF,Financials,Synchrony Financial
+SNPS,Information Technology,Synopsys
+SYY,Consumer Staples,Sysco
+TMUS,Communication Services,T-Mobile US
+TROW,Financials,T. Rowe Price
+TTWO,Communication Services,Take-Two Interactive
+TPR,Consumer Discretionary,"Tapestry, Inc."
+TRGP,Energy,Targa Resources
+TGT,Consumer Staples,Target Corporation
+TEL,Information Technology,TE Connectivity
+TDY,Information Technology,Teledyne Technologies
+TER,Information Technology,Teradyne
+TSLA,Consumer Discretionary,"Tesla, Inc."
+TXN,Information Technology,Texas Instruments
+TPL,Energy,Texas Pacific Land Corporation
+TXT,Industrials,Textron
+TMO,Health Care,Thermo Fisher Scientific
+TJX,Consumer Discretionary,TJX Companies
+TKO,Communication Services,TKO Group Holdings
+TSCO,Consumer Discretionary,Tractor Supply
+TT,Industrials,Trane Technologies
+TDG,Industrials,TransDigm Group
+TRV,Financials,Travelers Companies (The)
+TRMB,Information Technology,Trimble Inc.
+TFC,Financials,Truist Financial
+TWLO,Information Technology,Twilio
+TYL,Information Technology,Tyler Technologies
+TSN,Consumer Staples,Tyson Foods
+USB,Financials,U.S. Bancorp
+UBER,Industrials,Uber
+UDR,Real Estate,"UDR, Inc."
+ULTA,Consumer Discretionary,Ulta Beauty
+UNP,Industrials,Union Pacific Corporation
+UAL,Industrials,United Airlines Holdings
+UPS,Industrials,United Parcel Service
+URI,Industrials,United Rentals
+UNH,Health Care,UnitedHealth Group
+UHS,Health Care,Universal Health Services
+VLO,Energy,Valero Energy
+VEEV,Health Care,Veeva Systems
+VTR,Real Estate,Ventas
+VLTO,Industrials,Veralto
+VRSN,Information Technology,Verisign
+VRSK,Industrials,Verisk Analytics
+VZ,Communication Services,Verizon
+VRTX,Health Care,Vertex Pharmaceuticals
+VRT,Industrials,Vertiv
+VTRS,Health Care,Viatris
+VICI,Real Estate,Vici Properties
+V,Financials,Visa Inc.
+VST,Utilities,Vistra Corp.
+VMRK,Real Estate,Vivmark Residential
+VMC,Materials,Vulcan Materials Company
+VYLR,Consumer Staples,Vylor
+WRB,Financials,W. R. Berkley Corporation
+GWW,Industrials,W. W. Grainger
+WAB,Industrials,Wabtec
+WMT,Consumer Staples,Walmart
+DIS,Communication Services,Walt Disney Company (The)
+WM,Industrials,Waste Management
+WAT,Health Care,Waters Corporation
+WEC,Utilities,WEC Energy Group
+WFC,Financials,Wells Fargo
+WELL,Real Estate,Welltower
+WST,Health Care,West Pharmaceutical Services
+WDC,Information Technology,Western Digital
+WY,Real Estate,Weyerhaeuser
+WSM,Consumer Discretionary,"Williams-Sonoma, Inc."
+WMB,Energy,Williams Companies
+WTW,Financials,Willis Towers Watson
+WDAY,Information Technology,"Workday, Inc."
+WYNN,Consumer Discretionary,Wynn Resorts
+XEL,Utilities,Xcel Energy
+XYL,Industrials,Xylem Inc.
+YUM,Consumer Discretionary,Yum! Brands
+ZBRA,Information Technology,Zebra Technologies
+ZBH,Health Care,Zimmer Biomet
+ZTS,Health Care,Zoetis
