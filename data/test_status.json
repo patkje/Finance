@@ -1,0 +1,49 @@
+{
+  "run_started_utc": "2026-11-28T10:07:06+00:00",
+  "as_of_date": "2026-11-27",
+  "tickers_attempted": 57,
+  "tickers_ok": 57,
+  "fail_rate": 0.0,
+  "failed": [],
+  "latest_written": true,
+  "universe_sources": {
+    "sp500": {
+      "source": "wikipedia",
+      "count": 503
+    },
+    "sp400": {
+      "source": "wikipedia",
+      "count": 400
+    },
+    "nasdaq100": {
+      "source": "github",
+      "count": 101
+    },
+    "extra": {
+      "source": "tickers/extra.csv",
+      "count": 4
+    }
+  },
+  "meta_refresh": {
+    "due": 0,
+    "refreshed": 0,
+    "failed": 0,
+    "still_due": 0,
+    "seconds": 0
+  },
+  "estimates": {
+    "priority": 3,
+    "priority_ok": 3,
+    "fetched": 20,
+    "failed": 0,
+    "seconds": 3
+  },
+  "failures": [],
+  "degraded": false,
+  "ok": true,
+  "failure_reason": null,
+  "limit": 20,
+  "run_finished_utc": "2026-11-28T10:07:13+00:00",
+  "yfinance_version": "1.8.0",
+  "pandas_version": "3.0.5"
+}
