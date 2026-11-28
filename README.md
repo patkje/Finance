@@ -13,7 +13,10 @@ close and writes a screening file for the oversold scanner, which reads it from 
 | Path | Contents |
 |---|---|
 | `data/latest.csv` | One row per ticker for the latest session |
-| `data/history/YYYY-MM-DD.csv` | Same file for each session, kept 90 days |
+| `data/history/YYYY-MM-DD.csv` | Same file for each session, kept 120 days |
+| `data/estimates.csv` | Latest analyst-estimate, valuation and insider snapshot per stock (see below) |
+| `data/estimates_history.csv` | One dated row per estimates fetch, so each stock's own forward P/E history builds up |
+| `data/backtest/` | Output of the manual backtest workflow (`summary.md`, `events.csv.gz`) |
 | `data/status.json` | Run summary and health flag (see below) |
 | `tickers/meta.csv` | Name, share count and Yahoo sector per ticker, refreshed weekly |
 | `tickers/*_cached.csv` | Last good constituent list for each index |
@@ -39,6 +42,39 @@ Changes are fractions: -0.18 means -18%. Prices are adjusted for splits and divi
 | data_ok | `TRUE`, or `FALSE` when prices are missing, the last bar is older than the market date, there are fewer than 25 bars, or `vol_20d` is missing |
 | sector_etf | Benchmark used for the `rel_*` columns. For stocks, the SPDR sector ETF (XLK, XLF, XLV, XLY, XLP, XLE, XLI, XLB, XLU, XLRE, XLC). For ETFs, see `ETF_BENCHMARK` in `fetch.py`: SPY by default; none for SPY and TLT |
 | data_issue | Why `data_ok` is FALSE: `no_prices`, `stale:<date>`, `short_history`, `no_vol` |
+
+### Columns added in November 2026 (appended after `data_issue`; the columns above are unchanged)
+
+| Column | Meaning |
+|---|---|
+| vol_60d | Robust std of daily returns over the 60 sessions before the latest one, with jump days (more than 5 robust sigmas from the median, e.g. earnings gaps) removed |
+| z_1d_60, z_5d_60 | `chg_1d / vol_60d` and `chg_5d / (vol_60d × √5)` |
+| beta_sector, idio_vol | Beta vs `sector_etf` over 120 sessions ending 5 sessions before the latest (so a crash doesn't drag its own beta; clipped to 0–3), and the robust std of the residual |
+| resid_1d, resid_5d | Change minus `beta_sector ×` the sector ETF's change: the stock-specific part of the move |
+| resid_z_1d, resid_z_5d | `resid_1d / idio_vol` and `resid_5d / (idio_vol × √5)` |
+| atr_14_pct | 14-session average true range as a fraction of the close |
+| from_200d_ma | Close vs its 200-session average |
+| high_52w_date, runup_into_high, spike_high | Date of the 52-week closing high; the largest 10-session run-up in the 20 sessions up to it; `TRUE` when that run-up was 40% or more (a squeeze or spike high, which makes `from_52w_high` misleading) |
+| est_date … insider_buy_value_30d_m | Merged from `data/estimates.csv` (below). Blank when the stock has not been fetched yet |
+| est_gap_5d | `chg_5d − eps_rev_7d_fy1`: price change minus the change in next-year consensus EPS over the same week. Only filled when the estimates were fetched today. Strongly negative = price fell far more than estimates |
+
+### `data/estimates.csv`
+
+| Column | Meaning |
+|---|---|
+| est_date | Date of the snapshot |
+| eps_fy0, eps_fy1 | Consensus EPS for the current and next fiscal year |
+| eps_rev_7d_fy0, eps_rev_30d_fy0, eps_rev_7d_fy1, eps_rev_30d_fy1, eps_rev_90d_fy1 | Change in that consensus vs 7, 30 or 90 days earlier (Yahoo `eps_trend`), as a fraction of `|earlier|` |
+| rev_fy1, rev_growth_fy1, n_analysts | Next-year consensus revenue, its growth, analyst count |
+| forward_pe, trailing_pe, ev_ebitda, ev_sales | Yahoo valuation fields |
+| net_debt_ebitda | (total debt − total cash) / EBITDA, when EBITDA > 0 |
+| earnings_date | Yahoo's earnings timestamp (latest or next report) |
+| insider_buys_30d, insider_buy_value_30d_m | Insider purchase filings in the last 30 days and their value ($m) |
+
+Each run fetches every stock that tripped a loose pre-screen today (`PRE_SCREEN` in `fetch.py`, up to 150),
+then the rest of the stocks oldest-first for up to `ESTIMATES_BUDGET_SEC` (default 300 s). One snapshot is
+enough to measure revisions because Yahoo's `eps_trend` carries the 7/30/60/90-day-ago values. A failure
+here never fails the run; `status.json` → `estimates` shows what was fetched.
 
 Rows are never dropped: a ticker that fails stays in the file with `data_ok=FALSE`. The *market date* is
 the most common last-bar date across all tickers. A few stocks may have a blank `mkt_cap_bn` for a day while
@@ -80,7 +116,17 @@ was and `latest_written` is false. Check `as_of_date` before using the data.
 - **Metadata:** `Ticker.info` (name, sector) and `fast_info.shares` (company-level share count) are slow and
   rate-limited. Each run refreshes entries older than 7 days, oldest first, for at most 3 minutes using 3
   parallel requests (more triggers Yahoo "Invalid Crumb" errors). Failed lookups are retried the next day.
-- **Runtime:** about 1–2 minutes on a normal day, and up to about 5 when a lot of metadata is due.
+- **Estimates:** see above; adds up to about 5–6 minutes.
+- **Runtime:** about 6–8 minutes on a normal day, up to about 12 when a lot of metadata is due (timeout 30).
+
+## Backtest
+
+Actions tab → "Oversold trigger backtest" → Run workflow (manual only; about 30–60 minutes). It downloads
+10 years of prices and Yahoo earnings dates for today's universe and compares the old fixed triggers with
+the volatility-scaled residual triggers. It reports 5–63-session excess returns vs beta × sector ETF, split by
+earnings vs no earnings, by severity, by entry now vs 3 sessions later, and by stop type, and writes
+`data/backtest/summary.md`. It has survivorship bias (today's members only), so compare rows, not levels.
+Try `limit` = 50 first.
 
 ## Running it
 

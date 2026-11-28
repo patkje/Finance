@@ -1,0 +1,251 @@
+"""Backtest of the oversold scanner's price triggers, run by .github/workflows/backtest.yml.
+
+Question: after a sharp fall, what happens over the next 1-3 months (the holding period the
+31-day personal-dealing lock forces), and does it depend on
+  - which trigger fired (old fixed % triggers vs volatility-scaled residual triggers),
+  - whether the fall came with an earnings report (information) or not,
+  - how extreme the fall was in sigma terms,
+  - entering at the close of the trigger day vs 3 sessions later,
+  - a fixed -12% stop vs a volatility-scaled stop?
+
+Writes data/backtest/summary.md and data/backtest/events.csv.gz.
+
+Caveats (also printed in the summary):
+  - Survivorship bias: the universe is today's index members, so stocks that fell and were
+    later removed are missing. This flatters every rebound number; compare groups, not levels.
+  - Earnings dates come from Yahoo and are patchy before ~2018; "unknown" is reported separately.
+  - Closes only, no costs. Overlapping events across stocks on the same day are correlated,
+    so t-stats are optimistic.
+
+Usage:  python backtest.py [--years 10] [--limit N] [--earnings-budget 1500]
+"""
+
+import argparse
+import datetime as dt
+import math
+import os
+import time
+from pathlib import Path
+
+os.environ.setdefault("PRICE_PERIOD", "10y")
+os.environ.setdefault("PRICE_DEADLINE_SEC", "2400")
+
+import numpy as np   # noqa: E402
+import pandas as pd  # noqa: E402
+
+import fetch         # noqa: E402
+
+OUT = fetch.DATA / "backtest"
+HORIZONS = (5, 21, 42, 63)
+COOLDOWN = 63
+MIN_TV_M = 20.0
+FIXED_STOP = -0.12
+DELAY = 3
+
+
+# ---------- rolling signals (vectorised versions of signals.py) ----------
+
+def rolling_robust_vol(r: pd.DataFrame, window=60) -> pd.DataFrame:
+    """Rolling std after clipping each day to median +/- 5 robust sigmas; lagged one day."""
+    med = r.rolling(window, min_periods=40).median()
+    mad = (r - med).abs().rolling(window, min_periods=40).median() * 1.4826
+    clipped = r.clip(lower=med - 5 * mad, upper=med + 5 * mad, axis=None)
+    return clipped.rolling(window, min_periods=40).std().shift(1)
+
+
+def rolling_beta(rs: pd.DataFrame, rb: pd.DataFrame, window=120, gap=5):
+    cov = rs.rolling(window, min_periods=60).cov(rb)
+    var = rb.rolling(window, min_periods=60).var()
+    beta = (cov / var).clip(0, 3).shift(gap)
+    resid = rs - beta * rb
+    idio = resid.rolling(window, min_periods=60).std().shift(gap)
+    return beta, idio
+
+
+def atr(close, high, low, n=14):
+    prev = close.shift(1)
+    tr = np.maximum(high - low, np.maximum((high - prev).abs(), (low - prev).abs()))
+    return (tr.rolling(n).mean() / close)
+
+
+# ---------- earnings dates ----------
+
+def earnings_dates(tickers, budget_sec, log=fetch.log) -> dict:
+    import yfinance as yf
+    out, start = {}, time.time()
+    for i, t in enumerate(tickers):
+        if time.time() - start > budget_sec:
+            log(f"earnings: budget reached after {i} tickers")
+            break
+        try:
+            df = yf.Ticker(t).get_earnings_dates(limit=60)
+            if df is not None and len(df):
+                out[t] = pd.DatetimeIndex(pd.to_datetime(df.index).tz_localize(None).normalize()).unique()
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(0.3)
+    log(f"earnings: dates for {len(out)}/{len(tickers)} tickers")
+    return out
+
+
+# ---------- events ----------
+
+def find_events(close, vol, high, low, sector_of, earn) -> pd.DataFrame:
+    rets = close.pct_change(fill_method=None)
+    stocks = [t for t in close.columns if t in sector_of]
+    bench = {t: sector_of[t] for t in stocks if sector_of[t] in close.columns}
+    stocks = list(bench)
+    rb = pd.DataFrame({t: rets[bench[t]] for t in stocks})
+    cb = pd.DataFrame({t: close[bench[t]] for t in stocks})
+    rs, cs = rets[stocks], close[stocks]
+
+    v60 = rolling_robust_vol(rs)
+    beta, idio = rolling_beta(rs, rb)
+    chg1, chg5 = cs.pct_change(1, fill_method=None), cs.pct_change(5, fill_method=None)
+    b1, b5 = cb.pct_change(1, fill_method=None), cb.pct_change(5, fill_method=None)
+    resid5 = chg5 - beta * b5
+    rz5 = resid5 / (idio * math.sqrt(5))
+    z5 = chg5 / (v60 * math.sqrt(5))
+    hi52 = cs.rolling(252, min_periods=200).max()
+    dd52 = cs / hi52 - 1
+    ma200 = cs.rolling(200, min_periods=150).mean()
+    d200 = cs / ma200 - 1
+    tv = (cs * vol[stocks]).rolling(20).mean() / 1e6
+    a14 = atr(cs, high[stocks], low[stocks])
+    # spike high: largest 10-session run-up in the 20 sessions before the running 52w high
+    run10 = cs.pct_change(10, fill_method=None)
+    at_high = cs >= hi52
+    spike_at_high = (run10.rolling(21, min_periods=1).max() >= 0.40) & at_high
+    last_spike = spike_at_high.astype(float).where(at_high).ffill().fillna(0).astype(bool)
+
+    liquid = tv >= MIN_TV_M
+    triggers = {
+        "old_fixed": (chg1 <= -0.10) | (chg5 <= -0.15),
+        "new_resid_z": (rz5 <= -2.5) & (resid5 <= -0.08),
+        "old_dd52": dd52 <= -0.35,
+        "new_dd200_nospike": (d200 <= -0.25) & ~last_spike,
+    }
+    fwd = {h: cs.shift(-h) / cs - 1 for h in HORIZONS}
+    fwdb = {h: cb.shift(-h) / cb - 1 for h in HORIZONS}
+    idx = cs.index
+    rows = []
+    for trig, mask in triggers.items():
+        mask = mask & liquid
+        for t in stocks:
+            m = mask[t].to_numpy()
+            if not m.any():
+                continue
+            last = -10 ** 9
+            for i in np.flatnonzero(m):
+                if i - last < COOLDOWN or i < 252 or i + DELAY >= len(idx):
+                    continue
+                last = i
+                d = idx[i]
+                ed = earn.get(t)
+                if ed is None:
+                    elabel = "unknown"
+                else:
+                    lo = idx[max(0, i - 5)]
+                    elabel = "earnings" if ((ed >= lo) & (ed <= d)).any() else "no_earnings"
+                bt = beta.at[d, t]
+                rec = {"trigger": trig, "ticker": t, "date": d.date().isoformat(), "year": d.year,
+                       "chg_1d": chg1.at[d, t], "chg_5d": chg5.at[d, t], "z_5d_60": z5.at[d, t],
+                       "resid_z_5d": rz5.at[d, t], "resid_5d": resid5.at[d, t], "dd52": dd52.at[d, t],
+                       "d200": d200.at[d, t], "beta": bt, "atr": a14.at[d, t], "earnings": elabel}
+                b = 1.0 if pd.isna(bt) else bt
+                for h in HORIZONS:
+                    rec[f"x{h}"] = fwd[h].at[d, t] - b * fwdb[h].at[d, t]
+                    # delayed entry: buy DELAY sessions later, hold h sessions from then
+                    j = i + DELAY
+                    if j + h < len(idx):
+                        p0, p1 = cs[t].iloc[j], cs[t].iloc[j + h]
+                        q0, q1 = cb[t].iloc[j], cb[t].iloc[j + h]
+                        rec[f"xd{h}"] = (p1 / p0 - 1) - b * (q1 / q0 - 1)
+                # stops over 63 sessions, close-based, raw (not excess) return
+                path = cs[t].iloc[i:i + 64] / cs[t].iloc[i] - 1
+                if len(path) == 64:
+                    for name, lvl in (("fixed", FIXED_STOP),
+                                      ("atr", -min(0.5, 1.0 * (rec["atr"] or np.nan) * math.sqrt(21)))):
+                        if pd.isna(lvl):
+                            continue
+                        hit = path[path <= lvl]
+                        rec[f"stop_{name}_hit"] = bool(len(hit))
+                        rec[f"stop_{name}_ret"] = float(hit.iloc[0]) if len(hit) else float(path.iloc[-1])
+                    rec["raw63"] = float(path.iloc[-1])
+                rows.append(rec)
+    return pd.DataFrame(rows)
+
+
+# ---------- summary ----------
+
+def stats(x: pd.Series) -> str:
+    x = pd.to_numeric(x, errors="coerce").dropna()
+    if len(x) < 5:
+        return f"n={len(x)}"
+    t = x.mean() / (x.std() / math.sqrt(len(x))) if x.std() > 0 else np.nan
+    return f"{x.mean():+.1%} / {x.median():+.1%} / {(x > 0).mean():.0%} / t={t:.1f} / n={len(x)}"
+
+
+def table(ev, by, cols):
+    lines = ["| " + " | ".join(by) + " | " + " | ".join(cols) + " |",
+             "|" + "---|" * (len(by) + len(cols))]
+    for key, g in ev.groupby(by):
+        key = key if isinstance(key, tuple) else (key,)
+        lines.append("| " + " | ".join(map(str, key)) + " | " + " | ".join(stats(g[c]) for c in cols) + " |")
+    return "\n".join(lines)
+
+
+def summarise(ev: pd.DataFrame, meta: dict) -> str:
+    xc = [f"x{h}" for h in HORIZONS]
+    ev = ev.copy()
+    ev["z_bucket"] = pd.cut(ev["resid_z_5d"], [-np.inf, -5, -3.5, -2.5, np.inf],
+                            labels=["< -5", "-5 to -3.5", "-3.5 to -2.5", "> -2.5"])
+    out = [f"# Oversold trigger backtest ({dt.date.today().isoformat()})", "",
+           f"Universe: {meta['n_stocks']} current members, prices {meta['start']} to {meta['end']}. "
+           f"Earnings dates for {meta['n_earn']} stocks. Events: one per stock per trigger per {COOLDOWN} sessions, "
+           f"20-day traded value >= ${MIN_TV_M:.0f}m.", "",
+           "Cells: mean / median / share positive / t-stat / n of the forward return in excess of "
+           "beta x sector ETF, entering at the trigger-day close.", "",
+           "**Caveats:** survivorship bias (today's members only) flatters every rebound, so compare rows, "
+           "not levels. Same-day events are correlated, so t-stats are optimistic. No costs.", "",
+           "## 1. By trigger", table(ev, ["trigger"], xc), "",
+           "## 2. By trigger and earnings (information vs no information)",
+           table(ev[ev.earnings != "unknown"], ["trigger", "earnings"], xc), "",
+           "## 3. Residual-z trigger by severity", table(ev[ev.trigger == "new_resid_z"], ["z_bucket"], xc), "",
+           "## 4. Entry now vs 3 sessions later (21 and 63 sessions)",
+           table(ev, ["trigger", "earnings"], ["x21", "xd21", "x63", "xd63"]), "",
+           "## 5. Stops over 63 sessions (raw return, close-based)",
+           "| trigger | no stop | fixed -12% | hit rate | 1x ATR x sqrt(21) | hit rate |", "|---|---|---|---|---|---|"]
+    for trig, g in ev.groupby("trigger"):
+        out.append(f"| {trig} | {stats(g.get('raw63'))} | {stats(g.get('stop_fixed_ret'))} | "
+                   f"{pd.to_numeric(g.get('stop_fixed_hit'), errors='coerce').mean():.0%} | "
+                   f"{stats(g.get('stop_atr_ret'))} | {pd.to_numeric(g.get('stop_atr_hit'), errors='coerce').mean():.0%} |")
+    out += ["", "## 6. Stability by year (new residual-z trigger, 63 sessions)",
+            table(ev[ev.trigger == "new_resid_z"], ["year"], ["x63"]), ""]
+    return "\n".join(out)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--earnings-budget", type=float, default=1500)
+    args = ap.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    uni, _ = fetch.build_universe()
+    stocks = uni[uni["type"] == "Stock"]
+    if args.limit:
+        stocks = stocks.head(args.limit)
+    sector_of = {r.ticker: fetch.GICS_ETF.get(r.sector, "SPY") for r in stocks.itertuples()}
+    tickers = list(sector_of) + sorted(set(fetch.GICS_ETF.values()) | {"SPY"})
+    close, vol, high, low = fetch.download_prices(tickers)
+    earn = earnings_dates(list(sector_of), args.earnings_budget) if args.earnings_budget > 0 else {}
+    ev = find_events(close, vol, high, low, sector_of, earn)
+    ev.to_csv(OUT / "events.csv.gz", index=False, float_format="%.5g")
+    meta = {"n_stocks": len(sector_of), "n_earn": len(earn),
+            "start": close.index.min().date().isoformat(), "end": close.index.max().date().isoformat()}
+    (OUT / "summary.md").write_text(summarise(ev, meta) + "\n")
+    fetch.log(f"backtest: {len(ev)} events written to {OUT}")
+
+
+if __name__ == "__main__":
+    main()

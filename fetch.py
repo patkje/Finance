@@ -2,7 +2,9 @@
 
 Downloads one year of daily prices with yfinance for the S&P 500, S&P MidCap 400,
 Nasdaq 100, a fixed ETF list and any extras in tickers/extra.csv, then writes
-data/latest.csv, a dated copy in data/history/ and data/status.json.
+data/latest.csv, a dated copy in data/history/ and data/status.json. It also refreshes
+analyst estimates, valuation and insider buying (estimates.py) for stocks that tripped a
+loose trigger today plus a rotating slice of the rest, and merges them into latest.csv.
 Run by .github/workflows/daily.yml.
 
 Usage:
@@ -31,6 +33,9 @@ import numpy as np
 import pandas as pd
 import requests
 import yfinance as yf
+
+import estimates
+import signals
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -71,14 +76,20 @@ ETF_BENCHMARK = {
 }
 
 BATCH = 100
-HISTORY_DAYS = 90
+HISTORY_DAYS = 120               # covers the 63-session outcome window
 META_MAX_AGE_DAYS = 7
 FAIL_THRESHOLD = 0.10
 MIN_OK_TO_PUBLISH = 0.50          # below this, keep yesterday's latest.csv
 MIN_BARS = 25
 PRICE_DEADLINE_SEC = float(os.environ.get("PRICE_DEADLINE_SEC", 480))
 META_BUDGET_SEC = float(os.environ.get("META_BUDGET_SEC", 180))
+PRICE_PERIOD = os.environ.get("PRICE_PERIOD", "1y")   # backtest.py sets "10y"
 META_WORKERS = 3  # more parallel Ticker.info calls trigger "Invalid Crumb" 401s
+
+# Loose pre-screen for the estimates fetch (the scanner applies the real triggers from the sheet)
+PRE_SCREEN = {"chg_1d": -0.07, "chg_5d": -0.10, "resid_z_5d": -2.0, "resid_5d": -0.07,
+              "from_52w_high": -0.35, "from_200d_ma": -0.20}
+PRIORITY_MAX = 150
 
 LISTS = {
     # name: (min rows, max rows)
@@ -317,32 +328,32 @@ def load_meta(universe: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 # ---------- prices ----------
 
 def _download(batch):
-    df = yf.download(batch, period="1y", interval="1d", auto_adjust=True,
+    df = yf.download(batch, period=PRICE_PERIOD, interval="1d", auto_adjust=True,
                      group_by="column", threads=True, progress=False, timeout=30)
     if df is None or df.empty:
-        return pd.DataFrame(), pd.DataFrame()
-    c, v = df["Close"], df["Volume"]
+        return pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
+    c, v, h, lo = df["Close"], df["Volume"], df["High"], df["Low"]
     if isinstance(c, pd.Series):  # single ticker
-        c, v = c.to_frame(batch[0]), v.to_frame(batch[0])
+        c, v, h, lo = (x.to_frame(batch[0]) for x in (c, v, h, lo))
     c = c.dropna(axis=1, how="all")  # tickers that failed come back as all-NaN columns
-    return c, v[c.columns]
+    return c, v[c.columns], h[c.columns], lo[c.columns]
 
 
 def download_prices(tickers):
-    """Return wide DataFrames of adjusted closes and volumes (dates x tickers).
+    """Return wide DataFrames of adjusted closes, volumes, highs and lows (dates x tickers).
 
     Missing tickers in each batch are retried with backoff, then once more in small
     batches; everything stops at PRICE_DEADLINE_SEC so a throttled run still finishes.
     """
     start = time.time()
-    closes, vols, got = [], [], set()
+    closes, vols, highs, lows, got = [], [], [], [], set()
 
     def remaining():
         return PRICE_DEADLINE_SEC - (time.time() - start)
 
     def fetch(batch, label):
         try:
-            c, v = _download(batch)
+            c, v, h, lo = _download(batch)
         except Exception as e:  # noqa: BLE001
             log(f"[warn] {label}: {e}")
             return 0
@@ -350,6 +361,8 @@ def download_prices(tickers):
         if new:
             closes.append(c[new])
             vols.append(v[new])
+            highs.append(h[new])
+            lows.append(lo[new])
             got.update(new)
         return len(new)
 
@@ -380,13 +393,14 @@ def download_prices(tickers):
             fetch(rest[i:i + 10], "small batch")
     log(f"prices: {len(got)}/{len(tickers)} in {time.time() - start:.0f}s")
     if not closes:
-        return pd.DataFrame(), pd.DataFrame()
-    return pd.concat(closes, axis=1), pd.concat(vols, axis=1)
+        return pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
+    return (pd.concat(closes, axis=1), pd.concat(vols, axis=1),
+            pd.concat(highs, axis=1), pd.concat(lows, axis=1))
 
 
 # ---------- metrics ----------
 
-def compute(universe, meta, close, vol) -> pd.DataFrame:
+def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
     rets = close.pct_change(fill_method=None)
     last_dates = close.apply(lambda s: s.last_valid_index())
     # reference session = most common last bar across tickers (robust to one odd bar)
@@ -418,6 +432,15 @@ def compute(universe, meta, close, vol) -> pd.DataFrame:
             })
             rec["z_1d"] = rec["chg_1d"] / v20 if v20 and v20 > 0 else np.nan
             rec["z_5d"] = rec["chg_5d"] / (v20 * math.sqrt(5)) if v20 and v20 > 0 else np.nan
+            # robust 60-session vol (jump days such as earnings gaps removed)
+            v60 = signals.vol_before(r)
+            rec["vol_60d"] = v60
+            rec["z_1d_60"] = rec["chg_1d"] / v60 if v60 and v60 > 0 else np.nan
+            rec["z_5d_60"] = rec["chg_5d"] / (v60 * math.sqrt(5)) if v60 and v60 > 0 else np.nan
+            rec["from_200d_ma"] = signals.from_ma(s)
+            rec.update(signals.high_profile(s))
+            if high is not None and t in high.columns and low is not None and t in low.columns:
+                rec["atr_14_pct"] = signals.atr_pct(s, high[t], low[t])
             vv = vol[t].dropna() if t in vol.columns else pd.Series(dtype=float)
             if len(vv) >= 5:
                 rec["avg_traded_value_20d_m"] = (s.reindex(vv.index) * vv).iloc[-20:].mean() / 1e6
@@ -451,17 +474,74 @@ def compute(universe, meta, close, vol) -> pd.DataFrame:
         bench = out["sector_etf"].map(by[f"chg_{n}"]) if f"chg_{n}" in by else np.nan
         out[f"rel_{n}_vs_sector_etf"] = out.get(f"chg_{n}", np.nan) - bench
 
+    # beta-adjusted residual vs the sector ETF (beta from 120 sessions ending 5 before the latest)
+    extra = []
+    for _, row in out.iterrows():
+        t, b = row["ticker"], row.get("sector_etf")
+        rec = {"beta_sector": np.nan, "idio_vol": np.nan}
+        if (isinstance(b, str) and b and b in by.index and t in rets.columns and b in rets.columns
+                and pd.notna(row.get("chg_1d"))):
+            beta, idio = signals.beta_idio(rets[t], rets[b])
+            rec.update({"beta_sector": beta, "idio_vol": idio})
+            rec.update(signals.residual_moves(row["chg_1d"], row["chg_5d"], by.at[b, "chg_1d"],
+                                              by.at[b, "chg_5d"], beta, idio))
+        extra.append(rec)
+    out = pd.concat([out.reset_index(drop=True), pd.DataFrame(extra)], axis=1)
+
     cols = ["ticker", "name", "type", "sector", "index", "as_of_date", "close",
             "chg_1d", "chg_5d", "chg_20d", "high_52w", "from_52w_high", "low_52w",
             "mkt_cap_bn", "avg_traded_value_20d_m", "vol_20d", "z_1d", "z_5d",
             "rel_1d_vs_sector_etf", "rel_5d_vs_sector_etf", "data_ok",
-            "sector_etf", "data_issue"]
+            "sector_etf", "data_issue",
+            # added Nov 2026; existing columns above keep their meaning and order
+            "vol_60d", "z_1d_60", "z_5d_60", "beta_sector", "idio_vol", "resid_1d", "resid_5d",
+            "resid_z_1d", "resid_z_5d", "atr_14_pct", "from_200d_ma", "high_52w_date",
+            "runup_into_high", "spike_high"]
     for c in cols:
         if c not in out:
             out[c] = np.nan
     out = out[cols]
     out["data_ok"] = out["data_ok"].map({True: "TRUE", False: "FALSE"})
+    out["spike_high"] = out["spike_high"].map({True: "TRUE", False: "FALSE"}).fillna("FALSE")
     return out, (market_date.date().isoformat() if market_date is not None else None)
+
+
+# ---------- estimates ----------
+
+EST_MERGE = [c for c in estimates.COLS if c != "ticker"] + ["est_gap_5d"]
+
+
+def pre_screen(out: pd.DataFrame) -> list[str]:
+    """Stocks that tripped any loose trigger today, most severe residual z first."""
+    ok = out[(out["type"] == "Stock") & (out["data_ok"].astype(str).str.upper() == "TRUE")]
+    hit = np.zeros(len(ok), dtype=bool)
+    for col, lim in PRE_SCREEN.items():
+        hit |= (pd.to_numeric(ok[col], errors="coerce") <= lim).fillna(False).to_numpy()
+    sel = ok[hit].copy()
+    sel["_k"] = pd.to_numeric(sel["resid_z_5d"], errors="coerce").fillna(0)
+    return sel.sort_values("_k")["ticker"].head(PRIORITY_MAX).tolist()
+
+
+def add_estimates(out: pd.DataFrame, args, status: dict) -> pd.DataFrame:
+    """Refresh estimates and merge them into the daily file. Never fails the run."""
+    try:
+        prio = pre_screen(out)
+        others = out.loc[out["type"] == "Stock", "ticker"].tolist()
+        path = DATA / ("test_estimates.csv" if args.limit else "estimates.csv")
+        hist = None if args.limit else DATA / "estimates_history.csv"
+        est, status["estimates"] = estimates.refresh(prio, others, path, hist, log=log)
+        out = out.merge(est, on="ticker", how="left")
+        # price change minus the change in next-year consensus EPS over the same week.
+        # Only when the snapshot is from today, so the 7-day window lines up with chg_5d.
+        fresh = out["est_date"] == dt.date.today().isoformat()
+        out["est_gap_5d"] = np.where(fresh, out["chg_5d"] - out["eps_rev_7d_fy1"], np.nan)
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        status["estimates"] = {"error": f"{type(e).__name__}: {e}"}
+        for c in EST_MERGE:
+            if c not in out:
+                out[c] = np.nan
+    return out
 
 
 # ---------- main ----------
@@ -474,11 +554,12 @@ def run(args, status):
                               universe[universe["type"] != "Stock"]], ignore_index=True)
     tickers = universe["ticker"].tolist()
 
-    close, vol = download_prices(tickers)
+    close, vol, high, low = download_prices(tickers)
     meta, status["meta_refresh"] = load_meta(universe)
     if close.empty:
         raise RuntimeError("no prices downloaded for any ticker")
-    out, as_of = compute(universe, meta, close, vol)
+    out, as_of = compute(universe, meta, close, vol, high, low)
+    out = add_estimates(out, args, status)
 
     n_ok = int((out["data_ok"] == "TRUE").sum())
     fail_rate = 1 - n_ok / len(out)
