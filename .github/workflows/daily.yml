@@ -1,0 +1,59 @@
+name: Daily price screen
+
+on:
+  schedule:
+    - cron: "15 22 * * 1-5"   # 22:15 UTC, Mon-Fri, after the US close (21:15 UK in summer is still after close)
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Only the first N stocks (blank = full run)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-price-screen
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Fetch prices
+        id: fetch
+        run: |
+          if [ -n "${{ github.event.inputs.limit }}" ]; then
+            python fetch.py --limit "${{ github.event.inputs.limit }}" || echo "degraded=1" >> "$GITHUB_OUTPUT"
+          else
+            python fetch.py || echo "degraded=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit data
+        run: |
+          git config user.name "price-screen-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data tickers
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "data: $(jq -r .as_of_date data/status.json)"
+            git push
+          fi
+
+      - name: Flag degraded run
+        if: steps.fetch.outputs.degraded == '1'
+        run: |
+          echo "More than 10% of tickers failed; see data/status.json" >&2
+          exit 1
