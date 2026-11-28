@@ -1,9 +1,9 @@
 {
-  "run_started_utc": "2026-11-28T08:54:02+00:00",
-  "run_finished_utc": "2026-11-28T08:56:36+00:00",
+  "run_started_utc": "2026-11-28T08:58:17+00:00",
+  "run_finished_utc": "2026-11-28T08:59:44+00:00",
   "as_of_date": "2026-11-27",
-  "tickers_attempted": 940,
-  "tickers_ok": 938,
+  "tickers_attempted": 954,
+  "tickers_ok": 952,
   "fail_rate": 0.0021,
   "failed": [
     "SNDK",
