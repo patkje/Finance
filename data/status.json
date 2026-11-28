@@ -1,11 +1,60 @@
 {
-  "run_started_utc": "2026-11-28T08:47:14+00:00",
-  "run_finished_utc": "2026-11-28T08:47:42+00:00",
+  "run_started_utc": "2026-11-28T09:07:32+00:00",
   "as_of_date": "2026-11-27",
-  "tickers_attempted": 87,
-  "tickers_ok": 87,
-  "fail_rate": 0.0,
-  "failed": [],
+  "tickers_attempted": 955,
+  "tickers_ok": 951,
+  "fail_rate": 0.0042,
+  "failed": [
+    "SNDK",
+    "TCBI",
+    "WBD",
+    "EA"
+  ],
+  "latest_written": true,
+  "universe_sources": {
+    "sp500": {
+      "source": "wikipedia",
+      "count": 503
+    },
+    "sp400": {
+      "source": "wikipedia",
+      "count": 400
+    },
+    "nasdaq100": {
+      "source": "github",
+      "count": 101
+    }
+  },
+  "meta_refresh": {
+    "due": 0,
+    "refreshed": 0,
+    "failed": 0,
+    "still_due": 0,
+    "seconds": 0
+  },
+  "failures": [
+    {
+      "ticker": "SNDK",
+      "issue": "stale:2026-11-19"
+    },
+    {
+      "ticker": "TCBI",
+      "issue": "short_history;no_vol"
+    },
+    {
+      "ticker": "WBD",
+      "issue": "no_prices"
+    },
+    {
+      "ticker": "EA",
+      "issue": "no_prices"
+    }
+  ],
   "degraded": false,
-  "yfinance_version": "1.8.0"
+  "ok": true,
+  "failure_reason": null,
+  "limit": null,
+  "run_finished_utc": "2026-11-28T09:08:48+00:00",
+  "yfinance_version": "1.8.0",
+  "pandas_version": "3.0.5"
 }
