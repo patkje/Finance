@@ -31,6 +31,8 @@ AIT,Applied Industrial Technologies,36514982.0,,2026-11-28
 AIZ,"Assurant, Inc.",49066851.0,,2026-11-28
 AJG,Arthur J. Gallagher & Co.,256415000.0,,2026-11-28
 AKAM,"Akamai Technologies, Inc.",144229175.0,,2026-11-28
+AKER.OL,AKER,73724281.0,Industrials,2026-12-01
+AKRBP.OL,AKER BP,631908353.0,Energy,2026-12-01
 ALB,Albemarle Corporation,118009849.0,,2026-11-28
 ALGM,"Allegro MicroSystems, Inc.",186483352.0,,2026-11-28
 ALGN,"Align Technology, Inc.",70487053.0,,2026-11-28
@@ -118,6 +120,7 @@ BKR,Baker Hughes Company,993078473.0,Energy,2026-11-28
 BLK,"BlackRock, Inc.",154423421.0,Financial Services,2026-11-28
 BMRN,BioMarin Pharmaceutical Inc.,193694734.0,Healthcare,2026-11-28
 BMY,Bristol-Myers Squibb Company,2044085831.0,Healthcare,2026-11-28
+BNOR.OL,BLUENORD ASA,25567202.0,Energy,2026-12-01
 BNY,The Bank of New York Mellon Cor,672898490.0,Financial Services,2026-11-28
 BR,"Broadridge Financial Solutions,",113106236.0,Technology,2026-11-28
 BRK-B,Berkshire Hathaway Inc. New,2124519233.0,Financial Services,2026-11-28
@@ -130,6 +133,7 @@ BSY,"Bentley Systems, Incorporated",302438223.0,Technology,2026-11-28
 BTSG,"BrightSpring Health Services, I",198984612.0,Healthcare,2026-11-28
 BURL,"Burlington Stores, Inc.",62530779.0,Consumer Cyclical,2026-11-28
 BWA,BorgWarner Inc.,200814060.0,Consumer Cyclical,2026-11-28
+BWLPG.OL,BW LPG,151857200.0,Energy,2026-12-01
 BWXT,"BWX Technologies, Inc.",91625197.0,Industrials,2026-11-28
 BX,Blackstone Inc.,790691239.0,Financial Services,2026-11-28
 BXP,"BXP, Inc.",159713264.0,Real Estate,2026-11-28
@@ -253,6 +257,7 @@ DKS,Dick's Sporting Goods Inc,88926556.0,Consumer Cyclical,2026-11-28
 DLB,Dolby Laboratories,93668795.0,Industrials,2026-11-28
 DLR,"Digital Realty Trust, Inc.",378325884.0,Real Estate,2026-11-28
 DLTR,"Dollar Tree, Inc.",185919516.0,Consumer Defensive,2026-11-28
+DNB.OL,DNB BANK ASA,1417321796.0,Financial Services,2026-12-01
 DOC,"Healthpeak Properties, Inc.",689543752.0,Real Estate,2026-11-28
 DOCN,"DigitalOcean Holdings, Inc.",117996815.0,Technology,2026-11-28
 DOCS,"Doximity, Inc.",178409454.0,Healthcare,2026-11-28
@@ -297,6 +302,7 @@ EOG,"EOG Resources, Inc.",518484224.0,Energy,2026-11-28
 EPR,EPR Properties,75805088.0,Real Estate,2026-11-28
 EQH,"Equitable Holdings, Inc.",266677313.0,Financial Services,2026-11-28
 EQIX,"Equinix, Inc.",98988318.0,Real Estate,2026-11-28
+EQNR.OL,EQUINOR,2364609683.0,Energy,2026-12-01
 EQT,EQT Corporation,625549428.0,Energy,2026-11-28
 ERIE,Erie Indemnity Company,52289868.0,Financial Services,2026-11-28
 ES,Eversource Energy (D/B/A),376674754.0,Utilities,2026-11-28
@@ -357,6 +363,7 @@ FOUR,"Shift4 Payments, Inc.",74943944.0,Technology,2026-11-28
 FOX,Fox Corporation,421801414.0,Communication Services,2026-11-28
 FOXA,Fox Corporation,567905799.0,Communication Services,2026-11-28
 FR,"First Industrial Realty Trust, ",132577762.0,Real Estate,2026-11-28
+FRO.OL,FRONTLINE PLC,222622889.0,Energy,2026-12-01
 FRT,Federal Realty Investment Trust,86021559.0,Real Estate,2026-11-28
 FSLR,"First Solar, Inc.",107481151.0,Technology,2026-11-28
 FTI,TechnipFMC plc,388833346.0,Energy,2026-11-28
@@ -380,6 +387,7 @@ GGG,Graco Inc.,160375132.0,Industrials,2026-11-28
 GHC,Graham Holdings Company,4168786.0,Industrials,2026-11-28
 GILD,"Gilead Sciences, Inc.",1240338614.0,Healthcare,2026-11-28
 GIS,"General Mills, Inc.",534687144.0,Consumer Defensive,2026-11-28
+GJF.OL,GJENSIDIGE FORSIKRING,499964129.0,Financial Services,2026-12-01
 GKOS,Glaukos Corporation,59196870.0,Healthcare,2026-11-28
 GL,Globe Life Inc.,75439736.0,Financial Services,2026-11-28
 GLPI,"Gaming and Leisure Properties, ",290923261.0,Real Estate,2026-11-28
@@ -404,6 +412,7 @@ HAE,Haemonetics Corporation,45537511.0,Healthcare,2026-11-28
 HAL,Halliburton Company,827126342.0,Energy,2026-11-28
 HALO,"Halozyme Therapeutics, Inc.",114010000.0,Healthcare,2026-11-28
 HAS,"Hasbro, Inc.",139862589.0,Consumer Cyclical,2026-11-28
+HAUTO.OL,HOEGH AUTOLINERS ASA,199269288.0,Industrials,2026-12-01
 HBAN,Huntington Bancshares Incorpora,2015387251.0,Financial Services,2026-11-28
 HCA,"HCA Healthcare, Inc.",208892500.0,Healthcare,2026-11-28
 HD,"Home Depot, Inc. (The)",997852247.0,Consumer Cyclical,2026-11-28
@@ -493,12 +502,14 @@ KHC,The Kraft Heinz Company,1183828946.0,Consumer Defensive,2026-11-28
 KIM,Kimco Realty Corporation (HC),664488625.0,Real Estate,2026-11-28
 KKR,KKR & Co. Inc.,892139534.0,Financial Services,2026-11-28
 KLAC,KLA Corporation,1302962435.0,Technology,2026-11-28
+KMAR.OL,KONGSBERG MARITIME ASA,,Industrials,2026-11-24
 KMB,Kimberly-Clark Corporation,613675314.0,Consumer Defensive,2026-11-28
 KMI,"Kinder Morgan, Inc.",2227715229.0,Energy,2026-11-28
 KNF,Knife Riv Holding Co.,56763420.0,Basic Materials,2026-11-28
 KNSL,"Kinsale Capital Group, Inc.",22509945.0,Financial Services,2026-11-28
 KNX,Knight-Swift Transportation Hol,162777000.0,Industrials,2026-11-28
 KO,Coca-Cola Company (The),4301902335.0,Consumer Defensive,2026-11-28
+KOG.OL,KONGSBERG GRUPPEN,879609245.0,Industrials,2026-12-01
 KR,Kroger Company (The),590588700.0,Consumer Defensive,2026-11-28
 KRC,Kilroy Realty Corporation,116308988.0,Real Estate,2026-11-28
 KRE,State Street SPDR S&P Regional ,,,2026-11-28
@@ -567,6 +578,7 @@ MOG-A,Moog Inc.,31511218.0,Industrials,2026-11-28
 MOH,Molina Healthcare Inc,52200000.0,Healthcare,2026-11-28
 MORN,"Morningstar, Inc.",37104311.0,Financial Services,2026-11-28
 MOS,Mosaic Company (The),317903655.0,Basic Materials,2026-11-28
+MOWI.OL,MOWI,527051205.0,Consumer Defensive,2026-12-01
 MP,MP Materials Corp.,178267976.0,Basic Materials,2026-11-28
 MPC,Marathon Petroleum Corporation,272282280.0,Energy,2026-11-28
 MPWR,"Monolithic Power Systems, Inc.",48768000.0,Technology,2026-11-28
@@ -592,6 +604,7 @@ MU,"Micron Technology, Inc.",1134934313.0,Technology,2026-11-28
 MUR,Murphy Oil Corporation,143349576.0,Energy,2026-11-28
 MUSA,Murphy USA Inc.,18099913.0,Consumer Cyclical,2026-11-28
 MZTI,The Marzetti Company,27242000.0,,2026-11-28
+NAS.OL,NORWEGIAN AIR SHUTTLE,1053729677.0,Industrials,2026-12-01
 NBIX,"Neurocrine Biosciences, Inc.",101218643.0,Healthcare,2026-11-28
 NCLH,Norwegian Cruise Line Holdings ,459275445.0,Consumer Cyclical,2026-11-28
 NDAQ,"Nasdaq, Inc.",554962751.0,Financial Services,2026-11-28
@@ -601,12 +614,14 @@ NEM,Newmont Corporation,1039193185.0,Basic Materials,2026-11-28
 NEU,NewMarket Corp,9196910.0,Basic Materials,2026-11-28
 NFG,National Fuel Gas Company,95070118.0,Energy,2026-11-28
 NFLX,"Netflix, Inc.",4106325903.0,Communication Services,2026-11-28
+NHY.OL,NORSK HYDRO,1965278330.0,Basic Materials,2026-12-01
 NI,NiSource Inc,479668642.0,Utilities,2026-11-28
 NJR,NewJersey Resources Corporation,101738563.0,Utilities,2026-11-28
 NKE,"Nike, Inc.",1485308829.0,Consumer Cyclical,2026-11-28
 NLY,Annaly Capital Management Inc.,787862972.0,Real Estate,2026-11-28
 NNN,,193949937.0,,2026-11-28
 NOC,Northrop Grumman Corporation,142064489.0,Industrials,2026-11-28
+NOD.OL,NORDIC SEMICONDUCTOR,197795167.0,Technology,2026-12-01
 NOV,NOV Inc.,356512491.0,Energy,2026-11-28
 NOVT,Novanta Inc.,37821859.0,Technology,2026-11-28
 NOW,"ServiceNow, Inc.",1037917000.0,Technology,2026-11-28
@@ -627,6 +642,7 @@ NXST,"Nexstar Media Group, Inc.",30821028.0,Communication Services,2026-11-28
 NXT,,150575535.0,,2026-11-28
 NYT,New York Times Company (The),159905346.0,Communication Services,2026-11-28
 O,Realty Income Corporation,950997048.0,Real Estate,2026-11-28
+OBX.OL,OBX Total Return Index,,,2026-12-01
 OC,Owens Corning Inc,77127914.0,Industrials,2026-11-28
 ODFL,"Old Dominion Freight Line, Inc.",206039886.0,Industrials,2026-11-28
 OGE,OGE Energy Corp,206725975.0,Utilities,2026-11-28
@@ -644,7 +660,9 @@ OPCH,"Option Care Health, Inc.",149799704.0,Healthcare,2026-11-28
 ORA,"Ormat Technologies, Inc.",61502991.0,Utilities,2026-11-28
 ORCL,Oracle Corporation,3117708046.0,Technology,2026-11-28
 ORI,Old Republic International Corp,239808080.0,Financial Services,2026-11-28
+ORK.OL,ORKLA,943529013.0,Consumer Defensive,2026-12-01
 ORLY,"O'Reilly Automotive, Inc.",802048733.0,Consumer Cyclical,2026-11-28
+OSEBX.OL,OSEBX.OL,,,2026-12-01
 OSK,Oshkosh Corporation (Holding Co,60972017.0,Industrials,2026-11-28
 OTIS,Otis Worldwide Corporation,380710513.0,Industrials,2026-11-28
 OVV,Ovintiv Inc. (DE),268708063.0,,2026-11-28
@@ -739,6 +757,7 @@ RYAN,"Ryan Specialty Holdings, Inc.",119694115.0,Financial Services,2026-11-28
 RYN,Rayonier Inc. REIT,295091442.0,Real Estate,2026-11-28
 SAIA,"Saia, Inc.",26680367.0,Industrials,2026-11-28
 SAIC,Science Applications Internatio,41897635.0,Technology,2026-11-28
+SALM.OL,SALMAR,135438162.0,Consumer Defensive,2026-12-01
 SANM,Sanmina Corporation,52782702.0,Technology,2026-11-28
 SARO,"StandardAero, Inc.",328231433.0,Industrials,2026-11-28
 SBAC,SBA Communications Corporation,104427989.0,Real Estate,2026-11-28
@@ -786,6 +805,7 @@ SSB,SouthState Bank Corporation,96680744.0,Financial Services,2026-11-28
 SSD,"Simpson Manufacturing Company, ",40541461.0,Basic Materials,2026-11-28
 ST,Sensata Technologies Holding pl,145562402.0,Technology,2026-11-28
 STAG,"Stag Industrial, Inc.",192821995.0,Real Estate,2026-11-28
+STB.OL,STOREBRAND,417030278.0,Financial Services,2026-12-01
 STE,STERIS plc (Ireland),97107020.0,Healthcare,2026-11-28
 STLD,"Steel Dynamics, Inc.",142217487.0,Basic Materials,2026-11-28
 STRL,"Sterling Infrastructure, Inc.",30502537.0,Industrials,2026-11-28
@@ -793,6 +813,7 @@ STT,State Street Corporation,272078043.0,Financial Services,2026-11-28
 STWD,"STARWOOD PROPERTY TRUST, INC. S",364004978.0,Real Estate,2026-11-28
 STX,Seagate Technology Holdings PLC,229561109.0,Technology,2026-11-28
 STZ,"Constellation Brands, Inc.",169224220.0,Consumer Defensive,2026-11-28
+SUBC.OL,SUBSEA 7,296996725.0,Energy,2026-12-01
 SUI,"Sun Communities, Inc.",119365784.0,Real Estate,2026-11-28
 SW,Smurfit WestRock plc,524526976.0,Consumer Cyclical,2026-11-28
 SWK,"Stanley Black & Decker, Inc.",148696226.0,Industrials,2026-11-28
@@ -810,9 +831,11 @@ TDY,Teledyne Technologies Incorpora,46036417.0,Technology,2026-11-28
 TEAM,Atlassian Corporation,251852974.0,Technology,2026-11-28
 TECH,Bio-Techne Corp,157090727.0,Healthcare,2026-11-28
 TEL,TE Connectivity plc,286695097.0,Technology,2026-11-28
+TEL.OL,TELENOR,1354756173.0,Communication Services,2026-12-01
 TER,"Teradyne, Inc.",156124751.0,Technology,2026-11-28
 TEX,Terex Corporation,112400000.0,Industrials,2026-11-28
 TFC,Truist Financial Corporation,1198488412.0,Financial Services,2026-11-28
+TGS.OL,TGS ASA,196756036.0,Energy,2026-12-01
 TGT,Target Corporation,452742139.0,Consumer Defensive,2026-11-28
 THC,Tenet Healthcare Corporation,79588000.0,Healthcare,2026-11-28
 THG,Hanover Insurance Group Inc,34373387.0,Financial Services,2026-11-28
@@ -826,6 +849,7 @@ TMO,Thermo Fisher Scientific Inc,370515868.0,Healthcare,2026-11-28
 TMUS,"T-Mobile US, Inc.",1059272571.0,Communication Services,2026-11-28
 TNL,Travel   Leisure Co.,60254685.0,Consumer Cyclical,2026-11-28
 TOL,"Toll Brothers, Inc.",92147000.0,Consumer Cyclical,2026-11-28
+TOM.OL,TOMRA SYSTEMS,295700378.0,Industrials,2026-12-01
 TOST,"Toast, Inc.",581000000.0,Technology,2026-11-28
 TPL,Texas Pacific Land Corporation,68974683.0,Energy,2026-11-28
 TPR,"Tapestry, Inc.",196516496.0,Consumer Cyclical,2026-11-28
@@ -872,8 +896,10 @@ USFD,US Foods Holding Corp.,214691759.0,Consumer Defensive,2026-11-28
 UTHR,United Therapeutics Corporation,42588726.0,Healthcare,2026-11-28
 V,Visa Inc.,1865800052.0,Financial Services,2026-11-28
 VAL,Valaris Limited,69443058.0,Energy,2026-11-28
+VAR.OL,Vår Energi ASA,2745249810.0,Energy,2026-12-01
 VC,Visteon Corporation,24707936.0,Consumer Cyclical,2026-11-28
 VEEV,Veeva Systems Inc.,161908850.0,Healthcare,2026-11-28
+VEND.OL,VEND MARKETPLACES ASA,193287954.0,Communication Services,2026-12-01
 VFC,V.F. Corporation,393639062.0,Consumer Cyclical,2026-11-28
 VIAV,Viavi Solutions Inc.,245922122.0,Technology,2026-11-28
 VICI,VICI Properties Inc.,1101085584.0,Real Estate,2026-11-28
@@ -951,6 +977,7 @@ XRAY,DENTSPLY SIRONA Inc.,199353876.0,Healthcare,2026-11-28
 XRT,State Street SPDR S&P Retail ET,,,2026-11-28
 XYL,Xylem Inc.,229334592.0,Industrials,2026-11-28
 XYZ,"Block, Inc.",604522000.0,Technology,2026-11-28
+YAR.OL,YARA INTERNATIONAL,254666427.0,Basic Materials,2026-12-01
 YETI,"YETI Holdings, Inc.",72731308.0,Consumer Cyclical,2026-11-28
 YUM,"Yum! Brands, Inc.",268258657.0,Consumer Cyclical,2026-11-28
 ZBH,"Zimmer Biomet Holdings, Inc.",189253888.0,Healthcare,2026-11-28
