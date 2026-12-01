@@ -7,6 +7,8 @@ close and writes a screening file for the oversold scanner, which reads it from 
 - S&P 500, S&P MidCap 400 and Nasdaq 100, refreshed each run.
 - About 37 sector and country ETFs, listed in `fetch.py`.
 - Large US-listed stocks outside those lists, plus anything you add, in `tickers/extra.csv`.
+- Oslo Børs (added Dec 2026): the OBX members in `tickers/oslo.csv` (Yahoo symbols ending `.OL`), plus
+  the OSEBX index as their benchmark. The list is kept by hand: OBX rebalances in June and December.
 
 ## Files
 
@@ -145,4 +147,18 @@ Try `limit` = 50 first.
   To add an ETF there, add a fourth column `type` with `ETF` (blank = `Stock`).
 - **Universe overlap:** a ticker that is already in an index list keeps that list's name and sector.
 - **A core ETF:** add it to `ETFS` in `fetch.py`, and optionally to `ETF_BENCHMARK` (default benchmark SPY).
-- **Index members** update automatically.
+- **Index members** update automatically (US lists only).
+- **Oslo:** edit `tickers/oslo.csv` (`ticker,name,sector`, ticker with the `.OL` suffix, GICS sector name).
+
+## Oslo Børs rows
+
+- `exchange` = `OSL`, `currency` = `NOK`: `close`, `high_52w`, `low_52w` are in NOK, `mkt_cap_bn` is NOK
+  billions and `avg_traded_value_20d_m` is NOK millions. US rows have `exchange` = `US`, `currency` = `USD`.
+- `sector_etf` for every Oslo stock is the OSEBX index (the first of `OSLO_BENCH_CANDIDATES` in `fetch.py`
+  that Yahoo returns, normally `OSEBX.OL`); the index itself appears as one row with `type` = `Index`.
+  There are no Norwegian sector ETFs, so the `rel_*` and `resid_*` columns are versus the whole market.
+- Oslo's session date is worked out separately (Norwegian holidays differ). `status.json` → `oslo` holds
+  its `as_of_date`, benchmark and tickers OK/attempted. On a Norwegian holiday Oslo rows are `stale`.
+- Yahoo estimates cover the larger Oslo names only; EPS and multiples are in the reporting currency.
+- `--limit N` test runs apply N to US stocks only and always include all Oslo names.
+- The backtest is US only.
