@@ -1,6 +1,6 @@
 {
-  "run_started_utc": "2026-11-28T09:14:08+00:00",
-  "as_of_date": "2026-11-27",
+  "run_started_utc": "2026-12-01T06:52:21+00:00",
+  "as_of_date": "2026-11-30",
   "tickers_attempted": 959,
   "tickers_ok": 955,
   "fail_rate": 0.0042,
@@ -36,6 +36,13 @@
     "still_due": 0,
     "seconds": 0
   },
+  "estimates": {
+    "priority": 150,
+    "priority_ok": 150,
+    "fetched": 402,
+    "failed": 520,
+    "seconds": 52
+  },
   "failures": [
     {
       "ticker": "SNDK",
@@ -58,7 +65,7 @@
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-11-28T09:15:38+00:00",
+  "run_finished_utc": "2026-12-01T06:53:53+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
