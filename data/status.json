@@ -1,14 +1,16 @@
 {
-  "run_started_utc": "2026-12-01T10:56:20+00:00",
-  "as_of_date": "2026-11-30",
-  "tickers_attempted": 959,
-  "tickers_ok": 955,
-  "fail_rate": 0.0042,
+  "run_started_utc": "2026-12-02T06:44:43+00:00",
+  "as_of_date": "2026-12-01",
+  "tickers_attempted": 985,
+  "tickers_ok": 979,
+  "fail_rate": 0.0061,
   "failed": [
     "SNDK",
     "TCBI",
+    "VAL",
     "WBD",
-    "EA"
+    "EA",
+    "OSEBX.OL"
   ],
   "latest_written": true,
   "universe_sources": {
@@ -27,21 +29,31 @@
     "extra": {
       "source": "tickers/extra.csv",
       "count": 4
+    },
+    "oslo": {
+      "source": "tickers/oslo.csv",
+      "count": 25
     }
   },
   "meta_refresh": {
-    "due": 0,
-    "refreshed": 0,
-    "failed": 0,
+    "due": 3,
+    "refreshed": 1,
+    "failed": 2,
     "still_due": 0,
-    "seconds": 0
+    "seconds": 31
   },
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 501,
-    "failed": 421,
-    "seconds": 63
+    "fetched": 517,
+    "failed": 430,
+    "seconds": 85
+  },
+  "oslo": {
+    "as_of_date": "2026-11-30",
+    "benchmark": "OSEBX.OL",
+    "tickers_attempted": 25,
+    "tickers_ok": 25
   },
   "failures": [
     {
@@ -53,19 +65,27 @@
       "issue": "short_history;no_vol"
     },
     {
+      "ticker": "VAL",
+      "issue": "short_history;no_vol"
+    },
+    {
       "ticker": "WBD",
       "issue": "no_prices"
     },
     {
       "ticker": "EA",
       "issue": "no_prices"
+    },
+    {
+      "ticker": "OSEBX.OL",
+      "issue": "stale:2026-12-01"
     }
   ],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-01T10:58:09+00:00",
+  "run_finished_utc": "2026-12-02T06:47:46+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
