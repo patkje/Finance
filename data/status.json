@@ -1,6 +1,6 @@
 {
-  "run_started_utc": "2026-12-02T17:28:38+00:00",
-  "as_of_date": "2026-12-02",
+  "run_started_utc": "2026-12-03T21:34:33+00:00",
+  "as_of_date": "2026-12-03",
   "tickers_attempted": 987,
   "tickers_ok": 983,
   "fail_rate": 0.0041,
@@ -34,21 +34,21 @@
     }
   },
   "meta_refresh": {
-    "due": 8,
-    "refreshed": 6,
+    "due": 3,
+    "refreshed": 1,
     "failed": 2,
     "still_due": 0,
-    "seconds": 31
+    "seconds": 30
   },
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 647,
-    "failed": 302,
-    "seconds": 57
+    "fetched": 606,
+    "failed": 343,
+    "seconds": 160
   },
   "oslo": {
-    "as_of_date": "2026-12-02",
+    "as_of_date": "2026-12-03",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
     "tickers_ok": 25
@@ -56,15 +56,15 @@
   "failures": [
     {
       "ticker": "AES",
-      "issue": "stale:2026-12-01"
+      "issue": "no_prices"
     },
     {
       "ticker": "TECH",
-      "issue": "stale:2026-12-01"
+      "issue": "stale:2026-12-02"
     },
     {
       "ticker": "TCBI",
-      "issue": "stale:2026-12-01;short_history;no_vol"
+      "issue": "stale:2026-12-02;short_history;no_vol"
     },
     {
       "ticker": "VAL",
@@ -75,7 +75,7 @@
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-02T17:30:45+00:00",
+  "run_finished_utc": "2026-12-03T21:38:44+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
