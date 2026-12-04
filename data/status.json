@@ -1,14 +1,15 @@
 {
-  "run_started_utc": "2026-12-03T21:34:33+00:00",
+  "run_started_utc": "2026-12-04T11:04:20+00:00",
   "as_of_date": "2026-12-03",
   "tickers_attempted": 987,
-  "tickers_ok": 983,
-  "fail_rate": 0.0041,
+  "tickers_ok": 982,
+  "fail_rate": 0.0051,
   "failed": [
     "AES",
     "TECH",
     "TCBI",
-    "VAL"
+    "VAL",
+    "TEAM"
   ],
   "latest_written": true,
   "universe_sources": {
@@ -43,12 +44,12 @@
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 606,
-    "failed": 343,
-    "seconds": 160
+    "fetched": 751,
+    "failed": 198,
+    "seconds": 60
   },
   "oslo": {
-    "as_of_date": "2026-12-03",
+    "as_of_date": "2026-12-04",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
     "tickers_ok": 25
@@ -60,22 +61,26 @@
     },
     {
       "ticker": "TECH",
-      "issue": "stale:2026-12-02"
+      "issue": "no_prices"
     },
     {
       "ticker": "TCBI",
-      "issue": "stale:2026-12-02;short_history;no_vol"
+      "issue": "short_history;no_vol"
     },
     {
       "ticker": "VAL",
       "issue": "stale:2026-12-01;short_history;no_vol"
+    },
+    {
+      "ticker": "TEAM",
+      "issue": "stale:2026-12-02"
     }
   ],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-03T21:38:44+00:00",
+  "run_finished_utc": "2026-12-04T11:06:35+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
