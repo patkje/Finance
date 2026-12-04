@@ -118,6 +118,13 @@ def find_events(close, vol, high, low, sector_of, earn) -> pd.DataFrame:
     spike_at_high = (run10.rolling(21, min_periods=1).max() >= 0.40) & at_high
     last_spike = spike_at_high.astype(float).where(at_high).ffill().fillna(0).astype(bool)
 
+    # filters (all known at the trigger-day close)
+    vs = vol[stocks].astype(float).where(lambda x: x > 0)
+    vbase = vs.shift(5).rolling(60, min_periods=40).mean()      # normal volume before the fall
+    vr5 = vs.rolling(5, min_periods=4).mean() / vbase            # volume during the 5-day fall
+    vr1 = vs / vbase                                             # trigger-day volume
+    mom = cs.shift(21) / cs.shift(252) - 1                       # 12-1 month momentum
+
     liquid = tv >= MIN_TV_M
     triggers = {
         "old_fixed": (chg1 <= -0.10) | (chg5 <= -0.15),
@@ -142,16 +149,28 @@ def find_events(close, vol, high, low, sector_of, earn) -> pd.DataFrame:
                 last = i
                 d = idx[i]
                 ed = earn.get(t)
+                bt = beta.at[d, t]
+                earn_react = np.nan
                 if ed is None:
                     elabel = "unknown"
                 else:
                     lo = idx[max(0, i - 5)]
-                    elabel = "earnings" if ((ed >= lo) & (ed <= d)).any() else "no_earnings"
-                bt = beta.at[d, t]
+                    inwin = ed[(ed >= lo) & (ed <= d)]
+                    elabel = "earnings" if len(inwin) else "no_earnings"
+                    if len(inwin):
+                        # beta-adjusted reaction: close before the report to the close after it
+                        # (reports can come before the open or after the close), capped at the trigger day
+                        k = idx.searchsorted(inwin.max())
+                        k0, k1 = max(0, k - 1), min(i, k + 1)
+                        bb = 1.0 if pd.isna(bt) else bt
+                        earn_react = ((cs[t].iloc[k1] / cs[t].iloc[k0] - 1)
+                                      - bb * (cb[t].iloc[k1] / cb[t].iloc[k0] - 1))
                 rec = {"trigger": trig, "ticker": t, "date": d.date().isoformat(), "year": d.year,
                        "chg_1d": chg1.at[d, t], "chg_5d": chg5.at[d, t], "z_5d_60": z5.at[d, t],
                        "resid_z_5d": rz5.at[d, t], "resid_5d": resid5.at[d, t], "dd52": dd52.at[d, t],
-                       "d200": d200.at[d, t], "beta": bt, "atr": a14.at[d, t], "earnings": elabel}
+                       "d200": d200.at[d, t], "beta": bt, "atr": a14.at[d, t], "earnings": elabel,
+                       "vol_ratio5": vr5.at[d, t], "vol_ratio1": vr1.at[d, t], "mom_12_1": mom.at[d, t],
+                       "earn_react": earn_react}
                 b = 1.0 if pd.isna(bt) else bt
                 for h in HORIZONS:
                     rec[f"x{h}"] = fwd[h].at[d, t] - b * fwdb[h].at[d, t]
@@ -195,6 +214,46 @@ def table(ev, by, cols):
     return "\n".join(lines)
 
 
+VOL_BINS = ([-np.inf, 1.25, 2.0, np.inf], ["1 normal (<1.25x)", "2 high (1.25-2x)", "3 very high (>=2x)"])
+MOM_BINS = ([-np.inf, -0.2, 0.0, 0.2, np.inf], ["1 < -20%", "2 -20% to 0", "3 0 to +20%", "4 > +20%"])
+
+
+def add_buckets(ev: pd.DataFrame) -> pd.DataFrame:
+    """Filter buckets: volume during the 5-day fall vs the prior 60 sessions, 12-1 momentum,
+    and the size of the earnings reaction (beta-adjusted, close before to close after the report)."""
+    ev = ev.copy()
+    ev["vol_bucket"] = pd.cut(ev["vol_ratio5"], VOL_BINS[0], labels=VOL_BINS[1])
+    ev["mom_bucket"] = pd.cut(ev["mom_12_1"], MOM_BINS[0], labels=MOM_BINS[1])
+    react = pd.to_numeric(ev["earn_react"], errors="coerce")
+    ev["earn_bucket"] = np.select(
+        [ev["earnings"] == "unknown", ev["earnings"] == "no_earnings", react <= -0.05, react.notna()],
+        ["unknown", "1 no earnings in window", "3 earnings, reaction <= -5%", "2 earnings, reaction > -5%"],
+        default="unknown")
+    ev["mom_sign"] = np.where(ev["mom_12_1"] > 0, "12m winner", np.where(ev["mom_12_1"] <= 0, "12m loser", "n/a"))
+    ev["vol_hi"] = np.where(ev["vol_ratio5"] >= 1.25, "high volume", np.where(ev["vol_ratio5"] < 1.25, "normal volume", "n/a"))
+    return ev
+
+
+def filter_sections(ev: pd.DataFrame, cols, start=7) -> list:
+    ev = add_buckets(ev)
+    n = start
+    return [
+        f"## {n}. Filter: volume during the 5-day fall vs normal (prior 60 sessions)",
+        "Research: falls on heavy volume tend to continue, falls on normal volume tend to reverse.",
+        table(ev, ["trigger", "vol_bucket"], cols), "",
+        f"## {n + 1}. Filter: 12-1 month momentum before the fall",
+        "Research: dips in long-term winners recover better than dips in long-term losers.",
+        table(ev, ["trigger", "mom_bucket"], cols), "",
+        f"## {n + 2}. Filter: earnings reaction (post-earnings drift)",
+        "Research: big negative earnings reactions tend to keep drifting down. Historical estimate "
+        "revisions are not available, so the beta-adjusted price reaction to the report is the proxy.",
+        table(ev[ev.earn_bucket != "unknown"], ["trigger", "earn_bucket"], cols), "",
+        f"## {n + 3}. Volume x momentum combined (main trigger and deep drawdown)",
+        table(ev[ev.trigger.isin(["new_resid_z", "new_dd200_nospike"]) & (ev.mom_sign != "n/a")
+                 & (ev.vol_hi != "n/a")], ["trigger", "mom_sign", "vol_hi"], cols), "",
+    ]
+
+
 def summarise(ev: pd.DataFrame, meta: dict) -> str:
     xc = [f"x{h}" for h in HORIZONS]
     ev = ev.copy()
@@ -222,6 +281,7 @@ def summarise(ev: pd.DataFrame, meta: dict) -> str:
                    f"{stats(g.get('stop_atr_ret'))} | {pd.to_numeric(g.get('stop_atr_hit'), errors='coerce').mean():.0%} |")
     out += ["", "## 6. Stability by year (new residual-z trigger, 63 sessions)",
             table(ev[ev.trigger == "new_resid_z"], ["year"], ["x63"]), ""]
+    out += filter_sections(ev, ["x21", "x63"], start=7)
     return "\n".join(out)
 
 

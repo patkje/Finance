@@ -107,7 +107,8 @@ def summarise(ev, base_raw, base_ex, meta) -> str:
            tb(ev.drop_duplicates(["ticker", "date"]), ["ticker"], ["r31", "x31"]), "",
            "## 5. By year (all triggers, one row per stock-date)",
            tb(ev.drop_duplicates(["ticker", "date"]), ["year"], ["r31", "x31"]), "",
-           "## 6. Every event (newest first)",
+           *bt.filter_sections(ev, ["r31", "x31", "x63"], start=6),
+           "## 10. Every event (newest first)",
            "| date | ticker | trigger | 1d | 5d | resid z5d | from 200d | earnings | exit | r31 | x31 |",
            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in ev.sort_values(["date", "ticker"], ascending=[False, True]).itertuples():
