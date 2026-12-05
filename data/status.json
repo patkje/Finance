@@ -1,6 +1,6 @@
 {
-  "run_started_utc": "2026-12-04T11:04:20+00:00",
-  "as_of_date": "2026-12-03",
+  "run_started_utc": "2026-12-05T03:39:20+00:00",
+  "as_of_date": "2026-12-04",
   "tickers_attempted": 987,
   "tickers_ok": 982,
   "fail_rate": 0.0051,
@@ -9,7 +9,7 @@
     "TECH",
     "TCBI",
     "VAL",
-    "TEAM"
+    "OSEBX.OL"
   ],
   "latest_written": true,
   "universe_sources": {
@@ -35,21 +35,21 @@
     }
   },
   "meta_refresh": {
-    "due": 3,
-    "refreshed": 1,
-    "failed": 2,
-    "still_due": 0,
-    "seconds": 30
+    "due": 959,
+    "refreshed": 781,
+    "failed": 10,
+    "still_due": 168,
+    "seconds": 208
   },
   "estimates": {
     "priority": 150,
-    "priority_ok": 150,
-    "fetched": 751,
-    "failed": 198,
-    "seconds": 60
+    "priority_ok": 0,
+    "fetched": 0,
+    "failed": 949,
+    "seconds": 132
   },
   "oslo": {
-    "as_of_date": "2026-12-04",
+    "as_of_date": "2026-12-03",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
     "tickers_ok": 25
@@ -72,15 +72,15 @@
       "issue": "stale:2026-12-01;short_history;no_vol"
     },
     {
-      "ticker": "TEAM",
-      "issue": "stale:2026-12-02"
+      "ticker": "OSEBX.OL",
+      "issue": "stale:2026-12-04"
     }
   ],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-04T11:06:35+00:00",
+  "run_finished_utc": "2026-12-05T03:45:53+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
