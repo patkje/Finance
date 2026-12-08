@@ -1,14 +1,11 @@
 {
-  "run_started_utc": "2026-12-05T03:39:20+00:00",
-  "as_of_date": "2026-12-04",
+  "run_started_utc": "2026-12-08T06:44:19+00:00",
+  "as_of_date": "2026-12-07",
   "tickers_attempted": 987,
-  "tickers_ok": 982,
-  "fail_rate": 0.0051,
+  "tickers_ok": 985,
+  "fail_rate": 0.002,
   "failed": [
-    "AES",
-    "TECH",
-    "TCBI",
-    "VAL",
+    "TXCP[35]",
     "OSEBX.OL"
   ],
   "latest_written": true,
@@ -35,52 +32,40 @@
     }
   },
   "meta_refresh": {
-    "due": 959,
-    "refreshed": 781,
-    "failed": 10,
-    "still_due": 168,
-    "seconds": 208
+    "due": 208,
+    "refreshed": 205,
+    "failed": 3,
+    "still_due": 0,
+    "seconds": 73
   },
   "estimates": {
     "priority": 150,
-    "priority_ok": 0,
-    "fetched": 0,
-    "failed": 949,
-    "seconds": 132
+    "priority_ok": 150,
+    "fetched": 330,
+    "failed": 619,
+    "seconds": 51
   },
   "oslo": {
-    "as_of_date": "2026-12-03",
+    "as_of_date": "2026-12-04",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
     "tickers_ok": 25
   },
   "failures": [
     {
-      "ticker": "AES",
+      "ticker": "TXCP[35]",
       "issue": "no_prices"
-    },
-    {
-      "ticker": "TECH",
-      "issue": "no_prices"
-    },
-    {
-      "ticker": "TCBI",
-      "issue": "short_history;no_vol"
-    },
-    {
-      "ticker": "VAL",
-      "issue": "stale:2026-12-01;short_history;no_vol"
     },
     {
       "ticker": "OSEBX.OL",
-      "issue": "stale:2026-12-04"
+      "issue": "stale:2026-12-07"
     }
   ],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-05T03:45:53+00:00",
+  "run_finished_utc": "2026-12-08T06:47:11+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
