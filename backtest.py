@@ -292,7 +292,7 @@ def main():
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     uni, _ = fetch.build_universe()
-    stocks = uni[(uni["type"] == "Stock") & ~uni["ticker"].map(fetch.is_oslo)]  # US only for now
+    stocks = uni[uni["type"] == "Stock"]
     if args.limit:
         stocks = stocks.head(args.limit)
     sector_of = {r.ticker: fetch.GICS_ETF.get(r.sector, "SPY") for r in stocks.itertuples()}
