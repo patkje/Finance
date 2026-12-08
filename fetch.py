@@ -28,6 +28,7 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -98,6 +99,11 @@ OSLO_SUFFIX = ".OL"
 OSLO_BENCH_CANDIDATES = ["OSEBX.OL", "^OSEBX", "OBX.OL", "^OBX"]
 OSLO_BENCH_USED = ""   # set by compute()
 OSLO_AS_OF = None      # set by compute()
+
+# A daily bar dated today only counts once the session is over (local exchange time, with a margin
+# for Yahoo to settle the close). Before that, Yahoo's bar is intraday and is dropped.
+SESSION_DONE = {"US": ("America/New_York", dt.time(16, 30)),   # close 16:00 ET
+                "OSL": ("Europe/Oslo", dt.time(17, 0))}        # close 16:20 CET/CEST
 
 LISTS = {
     # name: (min rows, max rows)
@@ -426,6 +432,70 @@ def download_prices(tickers):
             pd.concat(highs, axis=1), pd.concat(lows, axis=1))
 
 
+def drop_unfinished_bars(close, vol, high, low, now=None):
+    """Remove today's bar for each exchange whose session has not finished yet.
+
+    GitHub sometimes starts the scheduled run hours late, and the extra Oslo run is in the US
+    session. Without this, an intraday bar would be stored as that day's close.
+    Returns the four frames and {exchange: dropped date} for status.json.
+    """
+    if close.empty:
+        return close, vol, high, low, {}
+    now = now or dt.datetime.now(dt.timezone.utc)
+    idx = pd.DatetimeIndex(close.index)
+    bar_dates = np.array([ts.date() for ts in idx])
+    osl_cols = [c for c in close.columns if is_oslo(c)]
+    groups = {"OSL": osl_cols, "US": [c for c in close.columns if not is_oslo(c)]}
+    dropped = {}
+    frames = [close.copy(), vol.copy(), high.copy(), low.copy()]
+    for exch, cols in groups.items():
+        tz, done = SESSION_DONE[exch]
+        local = now.astimezone(ZoneInfo(tz))
+        if not cols or local.time() >= done:
+            continue
+        rows = bar_dates == local.date()
+        if not rows.any():
+            continue
+        for f in frames:
+            fc = [c for c in cols if c in f.columns]
+            f.loc[rows, fc] = np.nan
+        dropped[exch] = local.date().isoformat()
+    keep = frames[0].notna().any(axis=1).to_numpy()
+    frames = [f.loc[keep] for f in frames]
+    for exch, day in dropped.items():
+        log(f"{exch}: session not finished, dropped intraday bar for {day}")
+    return (*frames, dropped)
+
+
+def keep_newer_oslo(out: pd.DataFrame, prev_path: Path, new_as_of):
+    """Never replace Oslo rows from a later session with rows from an earlier one.
+
+    Yahoo often leaves the Oslo stocks one session behind in the early-morning UTC hours, while the
+    OSEBX index is already current. When a run then has older Oslo data than the last published
+    latest.csv, the published Oslo rows (and index row) are kept. Returns (out, carried-over date or None).
+    """
+    if not prev_path.exists():
+        return out, None
+    try:
+        prev = pd.read_csv(prev_path, dtype={"ticker": str, "data_ok": str, "spike_high": str})
+    except Exception as e:  # noqa: BLE001
+        log(f"[warn] could not read {prev_path.name} for Oslo carry-over: {e}")
+        return out, None
+    if "exchange" not in prev:
+        return out, None
+    p_osl = prev[(prev["exchange"] == "OSL") & (prev["type"] != "Index")]
+    p_dates = p_osl.loc[p_osl["data_ok"].str.upper() == "TRUE", "as_of_date"].dropna()
+    if p_dates.empty:
+        return out, None
+    prev_as_of = p_dates.mode().max()
+    if new_as_of is not None and str(new_as_of) >= str(prev_as_of):
+        return out, None
+    keep = prev[prev["exchange"] == "OSL"].reindex(columns=out.columns)
+    out = pd.concat([out[out["exchange"] != "OSL"], keep], ignore_index=True)
+    log(f"Oslo: this run's data ({new_as_of}) is older than the published {prev_as_of}; kept published Oslo rows")
+    return out, prev_as_of
+
+
 # ---------- metrics ----------
 
 def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
@@ -606,16 +676,24 @@ def run(args, status):
     tickers = universe["ticker"].tolist()
 
     close, vol, high, low = download_prices(tickers)
+    close, vol, high, low, status["unfinished_bars_dropped"] = drop_unfinished_bars(close, vol, high, low)
     meta, status["meta_refresh"] = load_meta(universe)
     if close.empty:
         raise RuntimeError("no prices downloaded for any ticker")
     out, as_of = compute(universe, meta, close, vol, high, low)
     out = add_estimates(out, args, status)
 
+    oslo_as_of, carried = OSLO_AS_OF, None
+    if not args.limit:
+        out, carried = keep_newer_oslo(out, DATA / "latest.csv", OSLO_AS_OF)
+        if carried:
+            oslo_as_of = carried
     osl = out[out["exchange"] == "OSL"]
-    status["oslo"] = {"as_of_date": OSLO_AS_OF, "benchmark": OSLO_BENCH_USED or None,
+    status["oslo"] = {"as_of_date": oslo_as_of, "benchmark": OSLO_BENCH_USED or None,
                       "tickers_attempted": int((osl["type"] == "Stock").sum()),
-                      "tickers_ok": int(((osl["type"] == "Stock") & (osl["data_ok"] == "TRUE")).sum())}
+                      "tickers_ok": int(((osl["type"] == "Stock") & (osl["data_ok"] == "TRUE")).sum()),
+                      "carried_over": bool(carried),
+                      "fetched_as_of_date": OSLO_AS_OF}
     if len(osl) and not OSLO_BENCH_USED:
         log("[warn] no Oslo benchmark returned prices; Oslo rel_/resid_ columns are blank")
 

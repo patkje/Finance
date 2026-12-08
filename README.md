@@ -75,8 +75,11 @@ Changes are fractions: -0.18 means -18%. Prices are adjusted for splits and divi
 
 Each run fetches every stock that tripped a loose pre-screen today (`PRE_SCREEN` in `fetch.py`, up to 150),
 then the rest of the stocks oldest-first for up to `ESTIMATES_BUDGET_SEC` (default 300 s). One snapshot is
-enough to measure revisions because Yahoo's `eps_trend` carries the 7/30/60/90-day-ago values. A failure
-here never fails the run; `status.json` → `estimates` shows what was fetched.
+enough to measure revisions because Yahoo's `eps_trend` carries the 7/30/60/90-day-ago values. Yahoo
+refuses many requests at random, so failed names get one slower retry pass after a 20-second pause
+(`ESTIMATES_RETRY_PAUSE_SEC`): failed priority names always, the rest while budget remains. A failure
+here never fails the run; `status.json` → `estimates` shows what was fetched (`failed_first_pass` vs
+`failed` after the retry).
 
 Rows are never dropped: a ticker that fails stays in the file with `data_ok=FALSE`. The *market date* is
 the most common last-bar date across all tickers. A few stocks may have a blank `mkt_cap_bn` for a day while
@@ -95,6 +98,9 @@ their share count is still being fetched.
 | `latest_written` | False if `latest.csv` was kept from the previous run (see below) |
 | `universe_sources` | Where each list came from (`wikipedia`, `github`, `cache` or `none`) and its size |
 | `meta_refresh` | How many metadata entries were refreshed this run |
+| `unfinished_bars_dropped` | `{exchange: date}` when today's intraday bar was dropped (empty otherwise) |
+| `oslo` | Oslo `as_of_date`, benchmark, tickers OK/attempted, `carried_over`, `fetched_as_of_date` |
+| `estimates` | Estimates fetch counts, including `failed_first_pass` before the retry |
 | `yfinance_version`, `pandas_version` | Library versions |
 
 A run is **degraded**, and the workflow fails so GitHub sends its failure email, when:
@@ -107,9 +113,18 @@ was and `latest_written` is false. Check `as_of_date` before using the data.
 
 ## How it works
 
-- **Schedule:** 22:15 UTC Monday to Friday, which is 22:15 UK in winter and 23:15 UK in summer, after the
-  US close either way. GitHub can start scheduled runs late. A commit is made only when the data changed
-  (none on US holidays); the commit message is `data: <market date>`.
+- **Schedule:** three runs on weekdays (UTC). GitHub can start scheduled runs hours late or skip them, so
+  they overlap on purpose:
+  - 22:15 Mon–Fri, the main run after the US close (22:15 UK in winter, 23:15 in summer).
+  - 16:40 Mon–Fri, after the Oslo close, to capture Oslo. Today's US bars are still intraday then and are
+    dropped, so its US rows stay on the previous session.
+  - 02:30 Tue–Sat, a backup for a skipped 22:15 run.
+  A commit is made only when the data changed (none on US holidays or when a backup run finds nothing new);
+  the commit message is `data: <market date>`.
+- **Unfinished sessions:** a daily bar dated today is dropped until that exchange's session is over
+  (16:30 New York time for US rows, 17:00 Oslo time for Oslo rows; `SESSION_DONE` in `fetch.py`), so a late
+  or mid-session run never stores intraday prices as a close. `status.json` → `unfinished_bars_dropped`
+  shows when this happened.
 - **Constituent lists:** Wikipedia first, then a GitHub dataset ([datasets/s-and-p-500-companies](https://github.com/datasets/s-and-p-500-companies)
   for the S&P 500, [yfiua/index-constituents](https://github.com/yfiua/index-constituents) for the Nasdaq 100),
   then the cached copy in `tickers/`. Each list must have a plausible size (e.g. 480–520 for the S&P 500).
@@ -159,6 +174,11 @@ Try `limit` = 50 first.
   There are no Norwegian sector ETFs, so the `rel_*` and `resid_*` columns are versus the whole market.
 - Oslo's session date is worked out separately (Norwegian holidays differ). `status.json` → `oslo` holds
   its `as_of_date`, benchmark and tickers OK/attempted. On a Norwegian holiday Oslo rows are `stale`.
+- In the early-morning UTC hours Yahoo often returns the Oslo stocks one session behind while the OSEBX
+  index is current. A run never replaces published Oslo rows with older ones: if its Oslo data is older
+  than the Oslo rows in the current `latest.csv`, those rows (index row included) are kept.
+  `status.json` → `oslo.carried_over` is then true and `oslo.fetched_as_of_date` shows what Yahoo returned.
+  The 16:40 UTC run is what normally brings in each day's Oslo session.
 - Yahoo estimates cover the larger Oslo names only; EPS and multiples are in the reporting currency.
 - `--limit N` test runs apply N to US stocks only and always include all Oslo names.
 - The backtest is US only.

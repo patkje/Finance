@@ -5,6 +5,13 @@ on:
     # 22:15 UTC Mon-Fri = 22:15 UK in winter, 23:15 UK in summer (BST).
     # The US close is 21:00 UTC in winter and 20:00 UTC in summer, so this runs after it all year.
     - cron: "15 22 * * 1-5"
+    # 16:40 UTC Mon-Fri: after the Oslo close (16:20 Oslo time = 15:20 UTC winter, 14:20 UTC summer).
+    # Yahoo returns the day's Oslo bars reliably in the evening but often not the next morning, so this
+    # run captures Oslo. US bars for today are still intraday then and are dropped by fetch.py.
+    - cron: "40 16 * * 1-5"
+    # 02:30 UTC Tue-Sat: backup in case GitHub skipped the 22:15 run (it does, e.g. Mon 7 Dec 2026).
+    # If the 22:15 run worked, nothing changes and nothing is committed.
+    - cron: "30 2 * * 2-6"
   workflow_dispatch:
     inputs:
       limit:
