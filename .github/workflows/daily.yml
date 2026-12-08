@@ -5,6 +5,9 @@ on:
     # 22:15 UTC Mon-Fri = 22:15 UK in winter, 23:15 UK in summer (BST).
     # The US close is 21:00 UTC in winter and 20:00 UTC in summer, so this runs after it all year.
     - cron: "15 22 * * 1-5"
+    # 02:30 UTC Tue-Sat: backup in case GitHub skipped the 22:15 run (it does, e.g. Mon 7 Dec 2026).
+    # If the 22:15 run worked, nothing changes and nothing is committed.
+    - cron: "30 2 * * 2-6"
   workflow_dispatch:
     inputs:
       limit:

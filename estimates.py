@@ -24,6 +24,8 @@ import yfinance as yf
 
 BUDGET_SEC = float(os.environ.get("ESTIMATES_BUDGET_SEC", 300))
 WORKERS = 3                       # more parallel Yahoo calls trigger "Invalid Crumb" errors
+RETRY_WORKERS = 2                 # the retry pass goes slower
+RETRY_PAUSE_SEC = float(os.environ.get("ESTIMATES_RETRY_PAUSE_SEC", 20))
 INSIDER_DAYS = 30
 
 COLS = ["ticker", "est_date", "eps_fy0", "eps_fy1", "eps_rev_7d_fy0", "eps_rev_30d_fy0",
@@ -112,26 +114,21 @@ def fetch_one(t: str, today: dt.date) -> dict | None:
     return rec if got else None
 
 
-def refresh(priority: list[str], others: list[str], path: Path, hist_path: Path | None,
-            log=print) -> tuple[pd.DataFrame, dict]:
-    """Fetch priority tickers first, then others oldest-first, within BUDGET_SEC."""
-    today = dt.date.today()
-    old = pd.read_csv(path, dtype={"ticker": str}) if path.exists() else pd.DataFrame(columns=COLS)
-    for c in COLS:
-        if c not in old:
-            old[c] = np.nan
-    seen = old.set_index("ticker")["est_date"].to_dict()
-    pset = list(dict.fromkeys(priority))
-    rest = sorted((t for t in others if t not in set(pset)), key=lambda t: str(seen.get(t) or ""))
-    queue = iter(pset + rest)
-    start, rows, failed, n_prio_ok = time.time(), [], 0, 0
-    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+def _fetch_pass(tickers: list[str], prio_set: set, start: float, workers: int,
+                today: dt.date) -> tuple[list[dict], list[str]]:
+    """Fetch tickers in order. Priority names always run; the rest only while BUDGET_SEC remains.
+
+    Returns (rows fetched, tickers that were tried and failed). Names skipped for lack of
+    budget are in neither list.
+    """
+    queue = iter(tickers)
+    rows, failed = [], []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         pending = {}
         while True:
-            # priority names are always submitted; the rest only while budget remains
-            while len(pending) < WORKERS:
+            while len(pending) < workers:
                 t = next(queue, None)
-                if t is None or (t not in pset and time.time() - start > BUDGET_SEC):
+                if t is None or (t not in prio_set and time.time() - start > BUDGET_SEC):
                     break
                 pending[pool.submit(fetch_one, t, today)] = t
             if not pending:
@@ -144,9 +141,35 @@ def refresh(priority: list[str], others: list[str], path: Path, hist_path: Path 
                 r = None
             if r:
                 rows.append(r)
-                n_prio_ok += t in pset
             else:
-                failed += 1
+                failed.append(t)
+    return rows, failed
+
+
+def refresh(priority: list[str], others: list[str], path: Path, hist_path: Path | None,
+            log=print) -> tuple[pd.DataFrame, dict]:
+    """Fetch priority tickers first, then others oldest-first, within BUDGET_SEC."""
+    today = dt.date.today()
+    old = pd.read_csv(path, dtype={"ticker": str}) if path.exists() else pd.DataFrame(columns=COLS)
+    for c in COLS:
+        if c not in old:
+            old[c] = np.nan
+    seen = old.set_index("ticker")["est_date"].to_dict()
+    pset = list(dict.fromkeys(priority))
+    rest = sorted((t for t in others if t not in set(pset)), key=lambda t: str(seen.get(t) or ""))
+    start = time.time()
+    prio_set = set(pset)
+    rows, failed = _fetch_pass(pset + rest, prio_set, start, WORKERS, today)
+    # Yahoo refuses bursts ("Invalid Crumb", empty replies) at random. One slower retry pass after
+    # a pause recovers most of them: failed priority names always, the others while budget remains.
+    n_first_fail = len(failed)
+    if failed and (prio_set & set(failed) or time.time() - start < BUDGET_SEC):
+        log(f"estimates: {len(failed)} failed, retrying after {RETRY_PAUSE_SEC:.0f}s")
+        time.sleep(RETRY_PAUSE_SEC)
+        retry = [t for t in failed if t in prio_set] + [t for t in failed if t not in prio_set]
+        more, failed = _fetch_pass(retry, prio_set, start, RETRY_WORKERS, today)
+        rows += more
+    n_prio_ok = sum(r["ticker"] in prio_set for r in rows)
     new = pd.DataFrame(rows, columns=COLS) if rows else pd.DataFrame(columns=COLS)
     merged = pd.concat([old[~old["ticker"].isin(new["ticker"])][COLS], new[COLS]], ignore_index=True)
     merged = merged.sort_values("ticker")
@@ -154,7 +177,7 @@ def refresh(priority: list[str], others: list[str], path: Path, hist_path: Path 
     if hist_path is not None and len(new):
         h = new.assign(date=today.isoformat())[HIST_COLS]
         h.to_csv(hist_path, mode="a", header=not hist_path.exists(), index=False, float_format="%.6g")
-    stats = {"priority": len(pset), "priority_ok": n_prio_ok, "fetched": len(rows), "failed": failed,
-             "seconds": round(time.time() - start)}
+    stats = {"priority": len(pset), "priority_ok": n_prio_ok, "fetched": len(rows), "failed": len(failed),
+             "failed_first_pass": n_first_fail, "seconds": round(time.time() - start)}
     log(f"estimates: {stats}")
     return merged, stats

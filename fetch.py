@@ -28,6 +28,7 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -91,13 +92,10 @@ PRE_SCREEN = {"chg_1d": -0.07, "chg_5d": -0.10, "resid_z_5d": -2.0, "resid_5d": 
               "from_52w_high": -0.35, "from_200d_ma": -0.20}
 PRIORITY_MAX = 150
 
-# Oslo Børs (added Dec 2026): stocks from tickers/oslo.csv (OBX members, kept by hand; the
-# index rebalances in June and December). Prices, market cap and traded value are in NOK.
-# Every Oslo stock is benchmarked against the first OSEBX symbol below that Yahoo returns.
-OSLO_SUFFIX = ".OL"
-OSLO_BENCH_CANDIDATES = ["OSEBX.OL", "^OSEBX", "OBX.OL", "^OBX"]
-OSLO_BENCH_USED = ""   # set by compute()
-OSLO_AS_OF = None      # set by compute()
+# A daily bar dated today only counts once the US session is over (New York time, with a margin
+# for Yahoo to settle the close). Before that, Yahoo's bar is intraday and is dropped.
+SESSION_TZ = "America/New_York"
+SESSION_DONE = dt.time(16, 30)   # close 16:00 ET
 
 LISTS = {
     # name: (min rows, max rows)
@@ -113,13 +111,7 @@ def log(msg: str) -> None:
 
 def yahoo_symbol(t: str) -> str:
     t = str(t).strip().upper()
-    if t.endswith(OSLO_SUFFIX):  # Yahoo exchange suffix, keep the dot
-        return t
     return t.replace(".", "-").replace("/", "-")
-
-
-def is_oslo(t) -> bool:
-    return str(t).upper().endswith(OSLO_SUFFIX)
 
 
 def gics(sector) -> str:
@@ -249,22 +241,9 @@ def build_universe() -> tuple[pd.DataFrame, dict]:
             ex = ex[~ex["ticker"].isin(set(stocks["ticker"]) | set(ETFS))]
             frames.append(ex[["ticker", "sector", "name", "index", "type"]])
             sources["extra"] = {"source": "tickers/extra.csv", "count": int(len(ex))}
-    oslo = TICK / "oslo.csv"
-    if oslo.exists():
-        os_ = pd.read_csv(oslo, dtype=str, comment="#").fillna("")
-        os_["ticker"] = os_["ticker"].map(yahoo_symbol)
-        os_ = os_[os_["ticker"].map(is_oslo)]
-        os_["sector"] = os_["sector"].map(gics)
-        os_["index"] = "OBX"
-        os_["type"] = "Stock"
-        frames.append(os_[["ticker", "sector", "name", "index", "type"]])
-        bench = pd.DataFrame({"ticker": OSLO_BENCH_CANDIDATES, "sector": "Index", "name": "",
-                              "index": "OSL_BENCH", "type": "Index"})
-        frames.append(bench)
-        sources["oslo"] = {"source": "tickers/oslo.csv", "count": int(len(os_))}
     uni = pd.concat(frames, ignore_index=True).drop_duplicates("ticker")
     log(f"universe: {len(uni)} tickers ({(uni['type'] == 'Stock').sum()} stocks, "
-        f"{(uni['type'] == 'ETF').sum()} ETFs, {uni['ticker'].map(is_oslo).sum()} Oslo)")
+        f"{(uni['type'] == 'ETF').sum()} ETFs)")
     return uni.reset_index(drop=True), sources
 
 
@@ -426,32 +405,42 @@ def download_prices(tickers):
             pd.concat(highs, axis=1), pd.concat(lows, axis=1))
 
 
+def drop_unfinished_bars(close, vol, high, low, now=None):
+    """Remove today's bar if the US session has not finished yet.
+
+    GitHub sometimes starts the scheduled run hours late, even during the next US session.
+    Without this, an intraday bar would be stored as that day's close.
+    Returns the four frames and the dropped date (None if nothing was dropped) for status.json.
+    """
+    if close.empty:
+        return close, vol, high, low, None
+    now = now or dt.datetime.now(dt.timezone.utc)
+    local = now.astimezone(ZoneInfo(SESSION_TZ))
+    if local.time() >= SESSION_DONE:
+        return close, vol, high, low, None
+    bar_dates = np.array([ts.date() for ts in pd.DatetimeIndex(close.index)])
+    keep = bar_dates != local.date()
+    if keep.all():
+        return close, vol, high, low, None
+    log(f"US session not finished, dropped intraday bar for {local.date().isoformat()}")
+    return close.loc[keep], vol.loc[keep], high.loc[keep], low.loc[keep], local.date().isoformat()
+
+
 # ---------- metrics ----------
 
 def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
     rets = close.pct_change(fill_method=None)
     last_dates = close.apply(lambda s: s.last_valid_index())
-    # reference session = most common last bar across tickers (robust to one odd bar),
-    # worked out separately for each exchange because their holidays differ
-    osl_mask = last_dates.index.map(is_oslo)
-    us_dates, osl_dates = last_dates[~osl_mask].dropna(), last_dates[osl_mask].dropna()
+    # reference session = most common last bar across tickers (robust to one odd bar)
+    us_dates = last_dates.dropna()
     market_date = us_dates.mode().max() if len(us_dates) else None
-    oslo_date = osl_dates.mode().max() if len(osl_dates) else None
-    # Oslo benchmark: first candidate symbol that actually returned prices
-    oslo_bench = next((b for b in OSLO_BENCH_CANDIDATES
-                       if b in close.columns and close[b].dropna().size >= MIN_BARS), "")
-    global OSLO_BENCH_USED
-    OSLO_BENCH_USED = oslo_bench
     m = meta.set_index("ticker")
     rows = []
     for _, u in universe.iterrows():
         t = u["ticker"]
-        if u["type"] == "Index" and t != oslo_bench:
-            continue  # unused benchmark candidates are not reported
-        osl = is_oslo(t) or (u["type"] == "Index")
-        ref_date = oslo_date if osl else market_date
+        ref_date = market_date
         rec = {"ticker": t, "type": u["type"], "sector": u["sector"], "index": u["index"],
-               "exchange": "OSL" if osl else "US", "currency": "NOK" if osl else "USD"}
+               "exchange": "US", "currency": "USD"}
         s = close[t].dropna() if t in close.columns else pd.Series(dtype=float)
         issues = []
         if len(s) < 2:
@@ -504,10 +493,7 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
                 rec["sector"] = gics(mt.get("sector"))
             sh = mt.get("shares")
             rec["mkt_cap_bn"] = rec.get("close", np.nan) * sh / 1e9 if pd.notna(sh) else np.nan
-            rec["sector_etf"] = oslo_bench if osl else GICS_ETF.get(rec["sector"], "")
-        elif rec["type"] == "Index":
-            rec["mkt_cap_bn"] = np.nan
-            rec["sector_etf"] = ""
+            rec["sector_etf"] = GICS_ETF.get(rec["sector"], "")
         else:
             rec["mkt_cap_bn"] = np.nan
             rec["sector_etf"] = ETF_BENCHMARK.get(t, "SPY")
@@ -542,7 +528,7 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
             "vol_60d", "z_1d_60", "z_5d_60", "beta_sector", "idio_vol", "resid_1d", "resid_5d",
             "resid_z_1d", "resid_z_5d", "atr_14_pct", "from_200d_ma", "high_52w_date",
             "runup_into_high", "spike_high",
-            # added Dec 2026 for Oslo Børs (US rows: exchange US, currency USD)
+            # added Dec 2026; always US / USD now (kept so readers that check them still work)
             "exchange", "currency"]
     for c in cols:
         if c not in out:
@@ -550,8 +536,6 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
     out = out[cols]
     out["data_ok"] = out["data_ok"].map({True: "TRUE", False: "FALSE"})
     out["spike_high"] = out["spike_high"].map({True: "TRUE", False: "FALSE"}).fillna("FALSE")
-    global OSLO_AS_OF
-    OSLO_AS_OF = oslo_date.date().isoformat() if oslo_date is not None else None
     return out, (market_date.date().isoformat() if market_date is not None else None)
 
 
@@ -598,26 +582,18 @@ def add_estimates(out: pd.DataFrame, args, status: dict) -> pd.DataFrame:
 def run(args, status):
     universe, sources = build_universe()
     status["universe_sources"] = sources
-    if args.limit:  # the limit applies to US stocks; Oslo (small) is always included in full
-        us_stocks = universe[(universe["type"] == "Stock") & ~universe["ticker"].map(is_oslo)]
-        universe = pd.concat([us_stocks.head(args.limit),
-                              universe[(universe["type"] != "Stock") | universe["ticker"].map(is_oslo)]],
-                             ignore_index=True)
+    if args.limit:
+        universe = pd.concat([universe[universe["type"] == "Stock"].head(args.limit),
+                              universe[universe["type"] != "Stock"]], ignore_index=True)
     tickers = universe["ticker"].tolist()
 
     close, vol, high, low = download_prices(tickers)
+    close, vol, high, low, status["unfinished_bars_dropped"] = drop_unfinished_bars(close, vol, high, low)
     meta, status["meta_refresh"] = load_meta(universe)
     if close.empty:
         raise RuntimeError("no prices downloaded for any ticker")
     out, as_of = compute(universe, meta, close, vol, high, low)
     out = add_estimates(out, args, status)
-
-    osl = out[out["exchange"] == "OSL"]
-    status["oslo"] = {"as_of_date": OSLO_AS_OF, "benchmark": OSLO_BENCH_USED or None,
-                      "tickers_attempted": int((osl["type"] == "Stock").sum()),
-                      "tickers_ok": int(((osl["type"] == "Stock") & (osl["data_ok"] == "TRUE")).sum())}
-    if len(osl) and not OSLO_BENCH_USED:
-        log("[warn] no Oslo benchmark returned prices; Oslo rel_/resid_ columns are blank")
 
     n_ok = int((out["data_ok"] == "TRUE").sum())
     fail_rate = 1 - n_ok / len(out)
