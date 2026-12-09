@@ -282,7 +282,30 @@ def summarise(ev: pd.DataFrame, meta: dict) -> str:
     out += ["", "## 6. Stability by year (new residual-z trigger, 63 sessions)",
             table(ev[ev.trigger == "new_resid_z"], ["year"], ["x63"]), ""]
     out += filter_sections(ev, ["x21", "x63"], start=7)
+    out += winner_dip_sections(ev, start=11)
     return "\n".join(out)
+
+
+def winner_dip_sections(ev: pd.DataFrame, start=11) -> list:
+    """Deep drawdown in a 12-month winner, checked by year and without 2020, and the daily cap."""
+    dd = ev[(ev.trigger == "new_dd200_nospike") & ev["mom_12_1"].notna()].copy()
+    dd["winner"] = np.where(dd["mom_12_1"] > 0.2, "A winner (12-1 > +20%)", "B other")
+    ex = dd[dd["year"] != 2020]
+    dd["day_rank"] = dd.groupby("date")["d200"].rank(method="first")
+    dd["rank_bucket"] = pd.cut(dd["day_rank"], [0, 2, 4, np.inf], labels=["1-2", "3-4", "5+"])
+    n = start
+    return [
+        f"## {n}. Winner dip: deep drawdown in a 12-month winner",
+        "All years, then without 2020 (the COVID crash supplies most winner-dip events).",
+        table(dd, ["winner"], ["x21", "x42", "x63"]), "",
+        table(ex, ["winner"], ["x21", "x42", "x63"]), "",
+        table(ex[ex.earnings != "unknown"], ["winner", "earnings"], ["x21", "x63"]), "",
+        table(dd, ["winner", "year"], ["x21", "x63"]), "",
+        f"## {n + 1}. Deep drawdown: rank within the day (largest drawdown first)",
+        "Tests the daily cap on new deep-drawdown names. All years, then without 2020.",
+        table(dd, ["rank_bucket"], ["x21", "x63"]), "",
+        table(dd[dd["year"] != 2020], ["rank_bucket"], ["x21", "x63"]), "",
+    ]
 
 
 def main():

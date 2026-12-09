@@ -84,7 +84,8 @@ MIN_OK_TO_PUBLISH = 0.50          # below this, keep yesterday's latest.csv
 MIN_BARS = 25
 PRICE_DEADLINE_SEC = float(os.environ.get("PRICE_DEADLINE_SEC", 480))
 META_BUDGET_SEC = float(os.environ.get("META_BUDGET_SEC", 180))
-PRICE_PERIOD = os.environ.get("PRICE_PERIOD", "1y")   # backtest.py sets "10y"
+PRICE_PERIOD = os.environ.get("PRICE_PERIOD", "2y")   # backtest.py sets "10y"; 2y so 12-1 momentum has 253 bars
+WINDOW_52W = 252    # 52-week metrics use the last 252 sessions of the 2-year download
 META_WORKERS = 3  # more parallel Ticker.info calls trigger "Invalid Crumb" 401s
 
 # Loose pre-screen for the estimates fetch (the scanner applies the real triggers from the sheet)
@@ -565,6 +566,24 @@ def patch_oslo_from_quotes(close, vol, high, low, now=None, quote_fn=None):
     return frames["close"], frames["vol"], frames["high"], frames["low"], info
 
 
+def momentum_volume(s_full: pd.Series, vv: pd.Series) -> dict:
+    """12-1 month momentum and the volume ratio of the last 5 sessions, as in backtest.py.
+
+    mom_12_1: close 21 sessions ago / close 252 sessions ago - 1 (the year before the fall, skipping
+    the latest month). vol_ratio5: average volume of the last 5 sessions / average volume of the
+    60 sessions before them. NaN when the history is too short.
+    """
+    out = {"mom_12_1": np.nan, "vol_ratio5": np.nan}
+    if len(s_full) > 252:
+        out["mom_12_1"] = float(s_full.iloc[-22] / s_full.iloc[-253] - 1)
+    v = vv.astype(float).where(lambda x: x > 0).dropna()
+    if len(v) >= 45:
+        base = v.iloc[-65:-5]
+        if len(base) >= 40 and base.mean() > 0:
+            out["vol_ratio5"] = float(v.iloc[-5:].mean() / base.mean())
+    return out
+
+
 # ---------- metrics ----------
 
 def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
@@ -591,7 +610,8 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
         ref_date = oslo_date if osl else market_date
         rec = {"ticker": t, "type": u["type"], "sector": u["sector"], "index": u["index"],
                "exchange": "OSL" if osl else "US", "currency": "NOK" if osl else "USD"}
-        s = close[t].dropna() if t in close.columns else pd.Series(dtype=float)
+        s_full = close[t].dropna() if t in close.columns else pd.Series(dtype=float)
+        s = s_full.iloc[-WINDOW_52W:]   # 52-week window for every price metric except momentum
         issues = []
         if len(s) < 2:
             issues.append("no_prices")
@@ -625,6 +645,7 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
             vv = vol[t].dropna() if t in vol.columns else pd.Series(dtype=float)
             if len(vv) >= 5:
                 rec["avg_traded_value_20d_m"] = (s.reindex(vv.index) * vv).iloc[-20:].mean() / 1e6
+            rec.update(momentum_volume(s_full, vv))
             if s.index.max() != ref_date:
                 issues.append(f"stale:{rec['as_of_date']}")
             if len(s) < MIN_BARS:
@@ -682,7 +703,9 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
             "resid_z_1d", "resid_z_5d", "atr_14_pct", "from_200d_ma", "high_52w_date",
             "runup_into_high", "spike_high",
             # added Dec 2026 for Oslo Børs (US rows: exchange US, currency USD)
-            "exchange", "currency"]
+            "exchange", "currency",
+            # added Dec 2026: filters from the backtest (sections 7-12 of data/backtest/summary.md)
+            "mom_12_1", "vol_ratio5"]
     for c in cols:
         if c not in out:
             out[c] = np.nan
