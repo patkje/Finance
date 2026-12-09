@@ -183,3 +183,23 @@ Try `limit` = 50 first.
 - Yahoo estimates cover the larger Oslo names only; EPS and multiples are in the reporting currency.
 - `--limit N` test runs apply N to US stocks only and always include all Oslo names.
 - The backtest is US only.
+
+## Morning scan input (`scan_prep.py`)
+
+The morning oversold scan runs `scan_prep.py` instead of screening `latest.csv` itself, so it reads
+one compact JSON document (a few KB) rather than large tables. The script only reads; it writes nothing.
+
+```
+python scan_prep.py --rules "cap=2 tv=20 d1=-0.10 d5=-0.15 dd52=-0.35 stop=-0.12 maxsize=0.05 days=60 \
+    rz=-2.5 rf=-0.08 d200=-0.25 risk=0.005 atrm=1 ddcap=3" --watchlist watchlist.csv
+```
+
+- `--rules`: the tracker's Rules values (fractions). `--watchlist`: CSV `row,date,ticker,price,fall,status,etf,etf_price,x21,x42,x63`
+  copied from the sheet (formatted values such as `$46.50`, `-18.8%` and sheet serial dates are accepted).
+- Output: `review` (new names on the main or fall triggers, ranked by `resid_z_5d`, with estimates,
+  sector median forward P/E, stop, size and earnings reaction), `retriggered` (listed names that
+  triggered again), `deep` (deep-drawdown picks up to `ddcap`, with `winner_dip`), `watchlist`
+  (latest price, change since flag, suggested Recovered/Broken/Dropped, sessions since flag, the
+  sector ETF's price at flag when missing, and 21/42/63-session excess returns now due),
+  `sector_candidates`, `market` and `meta`.
+- Oslo rows are left out unless `--include-oslo` is given.
