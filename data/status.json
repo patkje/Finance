@@ -1,12 +1,10 @@
 {
-  "run_started_utc": "2026-12-09T06:44:15+00:00",
+  "run_started_utc": "2026-12-09T15:18:56+00:00",
   "as_of_date": "2026-12-08",
-  "tickers_attempted": 961,
-  "tickers_ok": 960,
-  "fail_rate": 0.001,
-  "failed": [
-    "TXCP[35]"
-  ],
+  "tickers_attempted": 987,
+  "tickers_ok": 987,
+  "fail_rate": 0.0,
+  "failed": [],
   "latest_written": true,
   "universe_sources": {
     "sp500": {
@@ -24,35 +22,46 @@
     "extra": {
       "source": "tickers/extra.csv",
       "count": 6
+    },
+    "oslo": {
+      "source": "tickers/oslo.csv",
+      "count": 25
     }
   },
-  "unfinished_bars_dropped": null,
+  "unfinished_bars_dropped": {
+    "OSL": "2026-12-09",
+    "US": "2026-12-09"
+  },
   "meta_refresh": {
-    "due": 6,
-    "refreshed": 5,
-    "failed": 1,
+    "due": 4,
+    "refreshed": 2,
+    "failed": 2,
     "still_due": 0,
     "seconds": 31
   },
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 543,
-    "failed": 381,
-    "failed_first_pass": 381,
-    "seconds": 252
+    "fetched": 946,
+    "failed": 3,
+    "failed_first_pass": 396,
+    "seconds": 263
   },
-  "failures": [
-    {
-      "ticker": "TXCP[35]",
-      "issue": "no_prices"
-    }
-  ],
+  "oslo": {
+    "as_of_date": "2026-12-08",
+    "benchmark": "OSEBX.OL",
+    "tickers_attempted": 25,
+    "tickers_ok": 25,
+    "history_as_of_date": "2026-12-08",
+    "patched_from_quote": [],
+    "quote_failed": []
+  },
+  "failures": [],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-09T06:50:09+00:00",
+  "run_finished_utc": "2026-12-09T15:25:10+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
