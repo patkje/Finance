@@ -1,8 +1,8 @@
 {
-  "run_started_utc": "2026-12-01T21:08:11+00:00",
-  "as_of_date": "2026-12-01",
-  "tickers_attempted": 68,
-  "tickers_ok": 68,
+  "run_started_utc": "2026-12-09T09:26:07+00:00",
+  "as_of_date": "2026-12-08",
+  "tickers_attempted": 113,
+  "tickers_ok": 113,
   "fail_rate": 0.0,
   "failed": [],
   "latest_written": true,
@@ -21,39 +21,47 @@
     },
     "extra": {
       "source": "tickers/extra.csv",
-      "count": 4
+      "count": 6
     },
     "oslo": {
       "source": "tickers/oslo.csv",
       "count": 25
     }
   },
+  "unfinished_bars_dropped": {
+    "OSL": "2026-12-09",
+    "US": "2026-12-09"
+  },
   "meta_refresh": {
-    "due": 29,
-    "refreshed": 27,
+    "due": 3,
+    "refreshed": 1,
     "failed": 2,
     "still_due": 0,
-    "seconds": 33
+    "seconds": 30
   },
   "estimates": {
-    "priority": 2,
-    "priority_ok": 2,
-    "fetched": 30,
+    "priority": 9,
+    "priority_ok": 9,
+    "fetched": 75,
     "failed": 0,
-    "seconds": 3
+    "failed_first_pass": 0,
+    "seconds": 9
   },
   "oslo": {
-    "as_of_date": "2026-12-01",
+    "as_of_date": "2026-12-08",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
-    "tickers_ok": 25
+    "tickers_ok": 25,
+    "history_as_of_date": "2026-12-08",
+    "patched_from_quote": [],
+    "quote_failed": []
   },
   "failures": [],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
-  "limit": 5,
-  "run_finished_utc": "2026-12-01T21:08:53+00:00",
+  "limit": 50,
+  "run_finished_utc": "2026-12-09T09:26:56+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }

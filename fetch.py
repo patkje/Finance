@@ -92,10 +92,19 @@ PRE_SCREEN = {"chg_1d": -0.07, "chg_5d": -0.10, "resid_z_5d": -2.0, "resid_5d": 
               "from_52w_high": -0.35, "from_200d_ma": -0.20}
 PRIORITY_MAX = 150
 
-# A daily bar dated today only counts once the US session is over (New York time, with a margin
+# Oslo Børs (added Dec 2026): stocks from tickers/oslo.csv (OBX members, kept by hand; the
+# index rebalances in June and December). Prices, market cap and traded value are in NOK.
+# Every Oslo stock is benchmarked against the first OSEBX symbol below that Yahoo returns.
+OSLO_SUFFIX = ".OL"
+OSLO_BENCH_CANDIDATES = ["OSEBX.OL", "^OSEBX", "OBX.OL", "^OBX"]
+OSLO_BENCH_USED = ""   # set by compute()
+OSLO_AS_OF = None      # set by compute()
+OSLO_TZ = "Europe/Oslo"
+
+# A daily bar dated today only counts once the session is over (local exchange time, with a margin
 # for Yahoo to settle the close). Before that, Yahoo's bar is intraday and is dropped.
-SESSION_TZ = "America/New_York"
-SESSION_DONE = dt.time(16, 30)   # close 16:00 ET
+SESSION_DONE = {"US": ("America/New_York", dt.time(16, 30)),   # close 16:00 ET
+                "OSL": ("Europe/Oslo", dt.time(17, 0))}        # close 16:20 CET/CEST
 
 LISTS = {
     # name: (min rows, max rows)
@@ -111,7 +120,13 @@ def log(msg: str) -> None:
 
 def yahoo_symbol(t: str) -> str:
     t = str(t).strip().upper()
+    if t.endswith(OSLO_SUFFIX):  # Yahoo exchange suffix, keep the dot
+        return t
     return t.replace(".", "-").replace("/", "-")
+
+
+def is_oslo(t) -> bool:
+    return str(t).upper().endswith(OSLO_SUFFIX)
 
 
 def gics(sector) -> str:
@@ -134,7 +149,8 @@ def _wiki_table(url: str, symbol_cols, sector_cols):
         sec = next((cols[c] for c in sector_cols if c in cols), None)
         nam = next((cols[c] for c in NAME_COLS if c in cols), None)
         if sym is not None and len(tbl) > 50:
-            out = pd.DataFrame({"ticker": tbl[sym].astype(str)})
+            # Wikipedia footnote markers such as "TXCP[35]" are not part of the ticker
+            out = pd.DataFrame({"ticker": tbl[sym].astype(str).str.replace(r"\[\w+\]", "", regex=True).str.strip()})
             out["sector"] = tbl[sec].astype(str) if sec is not None else ""
             out["name"] = tbl[nam].astype(str) if nam is not None else ""
             return out
@@ -241,9 +257,22 @@ def build_universe() -> tuple[pd.DataFrame, dict]:
             ex = ex[~ex["ticker"].isin(set(stocks["ticker"]) | set(ETFS))]
             frames.append(ex[["ticker", "sector", "name", "index", "type"]])
             sources["extra"] = {"source": "tickers/extra.csv", "count": int(len(ex))}
+    oslo = TICK / "oslo.csv"
+    if oslo.exists():
+        os_ = pd.read_csv(oslo, dtype=str, comment="#").fillna("")
+        os_["ticker"] = os_["ticker"].map(yahoo_symbol)
+        os_ = os_[os_["ticker"].map(is_oslo)]
+        os_["sector"] = os_["sector"].map(gics)
+        os_["index"] = "OBX"
+        os_["type"] = "Stock"
+        frames.append(os_[["ticker", "sector", "name", "index", "type"]])
+        bench = pd.DataFrame({"ticker": OSLO_BENCH_CANDIDATES, "sector": "Index", "name": "",
+                              "index": "OSL_BENCH", "type": "Index"})
+        frames.append(bench)
+        sources["oslo"] = {"source": "tickers/oslo.csv", "count": int(len(os_))}
     uni = pd.concat(frames, ignore_index=True).drop_duplicates("ticker")
     log(f"universe: {len(uni)} tickers ({(uni['type'] == 'Stock').sum()} stocks, "
-        f"{(uni['type'] == 'ETF').sum()} ETFs)")
+        f"{(uni['type'] == 'ETF').sum()} ETFs, {uni['ticker'].map(is_oslo).sum()} Oslo)")
     return uni.reset_index(drop=True), sources
 
 
@@ -406,24 +435,134 @@ def download_prices(tickers):
 
 
 def drop_unfinished_bars(close, vol, high, low, now=None):
-    """Remove today's bar if the US session has not finished yet.
+    """Remove today's bar for each exchange whose session has not finished yet.
 
-    GitHub sometimes starts the scheduled run hours late, even during the next US session.
-    Without this, an intraday bar would be stored as that day's close.
-    Returns the four frames and the dropped date (None if nothing was dropped) for status.json.
+    GitHub sometimes starts the scheduled run hours late, and the extra Oslo run is in the US
+    session. Without this, an intraday bar would be stored as that day's close.
+    Returns the four frames and {exchange: dropped date} for status.json.
     """
     if close.empty:
-        return close, vol, high, low, None
+        return close, vol, high, low, {}
     now = now or dt.datetime.now(dt.timezone.utc)
-    local = now.astimezone(ZoneInfo(SESSION_TZ))
-    if local.time() >= SESSION_DONE:
-        return close, vol, high, low, None
-    bar_dates = np.array([ts.date() for ts in pd.DatetimeIndex(close.index)])
-    keep = bar_dates != local.date()
-    if keep.all():
-        return close, vol, high, low, None
-    log(f"US session not finished, dropped intraday bar for {local.date().isoformat()}")
-    return close.loc[keep], vol.loc[keep], high.loc[keep], low.loc[keep], local.date().isoformat()
+    idx = pd.DatetimeIndex(close.index)
+    bar_dates = np.array([ts.date() for ts in idx])
+    osl_cols = [c for c in close.columns if is_oslo(c)]
+    groups = {"OSL": osl_cols, "US": [c for c in close.columns if not is_oslo(c)]}
+    dropped = {}
+    frames = [close.copy(), vol.copy(), high.copy(), low.copy()]
+    for exch, cols in groups.items():
+        tz, done = SESSION_DONE[exch]
+        local = now.astimezone(ZoneInfo(tz))
+        if not cols or local.time() >= done:
+            continue
+        rows = bar_dates == local.date()
+        if not rows.any():
+            continue
+        for f in frames:
+            fc = [c for c in cols if c in f.columns]
+            f.loc[rows, fc] = np.nan
+        dropped[exch] = local.date().isoformat()
+    keep = frames[0].notna().any(axis=1).to_numpy()
+    frames = [f.loc[keep] for f in frames]
+    for exch, day in dropped.items():
+        log(f"{exch}: session not finished, dropped intraday bar for {day}")
+    return (*frames, dropped)
+
+
+def _oslo_quote(t: str):
+    """Last finished session from Yahoo's quote data for one Oslo symbol.
+
+    Returns (date, close, high, low, volume) or None. The quote lives in the chart response's
+    meta block (yfinance: Ticker.history_metadata), which carries the latest close even when the
+    daily price history has not caught up yet.
+    """
+    tk = yf.Ticker(t)
+    tk.history(period="5d", interval="1d", auto_adjust=True)
+    md = tk.history_metadata or {}
+    px, ts = md.get("regularMarketPrice"), md.get("regularMarketTime")
+    if px is None or ts is None:
+        return None
+    if isinstance(ts, (int, float)):
+        when = dt.datetime.fromtimestamp(ts, dt.timezone.utc)
+    else:
+        when = pd.Timestamp(ts).to_pydatetime()
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=dt.timezone.utc)
+    return (when.astimezone(ZoneInfo(OSLO_TZ)).date(), float(px),
+            md.get("regularMarketDayHigh"), md.get("regularMarketDayLow"), md.get("regularMarketVolume"))
+
+
+def patch_oslo_from_quotes(close, vol, high, low, now=None, quote_fn=None):
+    """Add the latest finished Oslo session from the quote when the daily history lags.
+
+    Yahoo's daily history for Oslo symbols is often one session behind between about midnight and
+    late morning Oslo time, while the quote still shows the last close. For each Oslo column whose
+    last bar is older than its quote, the quote's close/high/low/volume are added as that day's bar.
+    A quote dated today only counts once the Oslo session is over (SESSION_DONE), so intraday prices
+    are never stored as a close. The patched close is not dividend-adjusted; the next run's history
+    replaces it. Returns the four frames and a dict for status.json.
+    """
+    cols = [c for c in close.columns if is_oslo(c) or c in OSLO_BENCH_CANDIDATES]
+    info = {"patched": [], "failed": [], "history_as_of_date": None}
+    if not cols or close.empty:
+        return close, vol, high, low, info
+    quote_fn = quote_fn or _oslo_quote
+    now = now or dt.datetime.now(dt.timezone.utc)
+    tz, done = SESSION_DONE["OSL"]
+    local = now.astimezone(ZoneInfo(tz))
+    idx = pd.DatetimeIndex(close.index)
+    last = {c: close[c].last_valid_index() for c in cols}
+    hist = pd.Series([v for v in last.values() if v is not None])
+    if len(hist):
+        info["history_as_of_date"] = pd.Timestamp(hist.mode().max()).date().isoformat()
+
+    def stamp(day):
+        ts = pd.Timestamp(day)
+        return ts.tz_localize(idx.tz) if idx.tz is not None else ts
+
+    frames = {"close": close, "vol": vol, "high": high, "low": low}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futs = {pool.submit(quote_fn, c): c for c in cols}
+        quotes = {}
+        for f in as_completed(futs):
+            c = futs[f]
+            try:
+                quotes[c] = f.result()
+            except Exception as e:  # noqa: BLE001
+                log(f"[warn] Oslo quote {c}: {e}")
+                quotes[c] = None
+    for c in cols:
+        q = quotes.get(c)
+        if q is None:
+            info["failed"].append(c)
+            continue
+        day, px, hi, lo, vo = q
+        if day > local.date() or (day == local.date() and local.time() < done):
+            continue  # intraday (or clock skew): not a finished session
+        lv = last[c]
+        if lv is not None and pd.Timestamp(lv).date() >= day:
+            continue  # history already has this session
+        ts = stamp(day)
+        for name, f in frames.items():
+            if ts not in f.index:
+                f.loc[ts] = np.nan
+        frames["close"].loc[ts, c] = px
+        if c in frames["high"].columns:
+            frames["high"].loc[ts, c] = hi if hi is not None else px
+        if c in frames["low"].columns:
+            frames["low"].loc[ts, c] = lo if lo is not None else px
+        if c in frames["vol"].columns:
+            frames["vol"].loc[ts, c] = vo if vo is not None else np.nan
+        info["patched"].append(c)
+    if info["patched"]:
+        for name in frames:
+            frames[name] = frames[name].sort_index()
+        log(f"Oslo: added the latest session from the quote for {len(info['patched'])} symbols "
+            f"(history was at {info['history_as_of_date']})")
+    if info["failed"]:
+        log(f"[warn] Oslo: no quote for {', '.join(sorted(info['failed']))}")
+    info["patched"].sort(); info["failed"].sort()
+    return frames["close"], frames["vol"], frames["high"], frames["low"], info
 
 
 # ---------- metrics ----------
@@ -431,16 +570,27 @@ def drop_unfinished_bars(close, vol, high, low, now=None):
 def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
     rets = close.pct_change(fill_method=None)
     last_dates = close.apply(lambda s: s.last_valid_index())
-    # reference session = most common last bar across tickers (robust to one odd bar)
-    us_dates = last_dates.dropna()
+    # reference session = most common last bar across tickers (robust to one odd bar),
+    # worked out separately for each exchange because their holidays differ
+    osl_mask = last_dates.index.map(is_oslo)
+    us_dates, osl_dates = last_dates[~osl_mask].dropna(), last_dates[osl_mask].dropna()
     market_date = us_dates.mode().max() if len(us_dates) else None
+    oslo_date = osl_dates.mode().max() if len(osl_dates) else None
+    # Oslo benchmark: first candidate symbol that actually returned prices
+    oslo_bench = next((b for b in OSLO_BENCH_CANDIDATES
+                       if b in close.columns and close[b].dropna().size >= MIN_BARS), "")
+    global OSLO_BENCH_USED
+    OSLO_BENCH_USED = oslo_bench
     m = meta.set_index("ticker")
     rows = []
     for _, u in universe.iterrows():
         t = u["ticker"]
-        ref_date = market_date
+        if u["type"] == "Index" and t != oslo_bench:
+            continue  # unused benchmark candidates are not reported
+        osl = is_oslo(t) or (u["type"] == "Index")
+        ref_date = oslo_date if osl else market_date
         rec = {"ticker": t, "type": u["type"], "sector": u["sector"], "index": u["index"],
-               "exchange": "US", "currency": "USD"}
+               "exchange": "OSL" if osl else "US", "currency": "NOK" if osl else "USD"}
         s = close[t].dropna() if t in close.columns else pd.Series(dtype=float)
         issues = []
         if len(s) < 2:
@@ -493,7 +643,10 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
                 rec["sector"] = gics(mt.get("sector"))
             sh = mt.get("shares")
             rec["mkt_cap_bn"] = rec.get("close", np.nan) * sh / 1e9 if pd.notna(sh) else np.nan
-            rec["sector_etf"] = GICS_ETF.get(rec["sector"], "")
+            rec["sector_etf"] = oslo_bench if osl else GICS_ETF.get(rec["sector"], "")
+        elif rec["type"] == "Index":
+            rec["mkt_cap_bn"] = np.nan
+            rec["sector_etf"] = ""
         else:
             rec["mkt_cap_bn"] = np.nan
             rec["sector_etf"] = ETF_BENCHMARK.get(t, "SPY")
@@ -528,7 +681,7 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
             "vol_60d", "z_1d_60", "z_5d_60", "beta_sector", "idio_vol", "resid_1d", "resid_5d",
             "resid_z_1d", "resid_z_5d", "atr_14_pct", "from_200d_ma", "high_52w_date",
             "runup_into_high", "spike_high",
-            # added Dec 2026; always US / USD now (kept so readers that check them still work)
+            # added Dec 2026 for Oslo Børs (US rows: exchange US, currency USD)
             "exchange", "currency"]
     for c in cols:
         if c not in out:
@@ -536,6 +689,8 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
     out = out[cols]
     out["data_ok"] = out["data_ok"].map({True: "TRUE", False: "FALSE"})
     out["spike_high"] = out["spike_high"].map({True: "TRUE", False: "FALSE"}).fillna("FALSE")
+    global OSLO_AS_OF
+    OSLO_AS_OF = oslo_date.date().isoformat() if oslo_date is not None else None
     return out, (market_date.date().isoformat() if market_date is not None else None)
 
 
@@ -582,18 +737,31 @@ def add_estimates(out: pd.DataFrame, args, status: dict) -> pd.DataFrame:
 def run(args, status):
     universe, sources = build_universe()
     status["universe_sources"] = sources
-    if args.limit:
-        universe = pd.concat([universe[universe["type"] == "Stock"].head(args.limit),
-                              universe[universe["type"] != "Stock"]], ignore_index=True)
+    if args.limit:  # the limit applies to US stocks; Oslo (small) is always included in full
+        us_stocks = universe[(universe["type"] == "Stock") & ~universe["ticker"].map(is_oslo)]
+        universe = pd.concat([us_stocks.head(args.limit),
+                              universe[(universe["type"] != "Stock") | universe["ticker"].map(is_oslo)]],
+                             ignore_index=True)
     tickers = universe["ticker"].tolist()
 
     close, vol, high, low = download_prices(tickers)
     close, vol, high, low, status["unfinished_bars_dropped"] = drop_unfinished_bars(close, vol, high, low)
+    close, vol, high, low, oslo_patch = patch_oslo_from_quotes(close, vol, high, low)
     meta, status["meta_refresh"] = load_meta(universe)
     if close.empty:
         raise RuntimeError("no prices downloaded for any ticker")
     out, as_of = compute(universe, meta, close, vol, high, low)
     out = add_estimates(out, args, status)
+
+    osl = out[out["exchange"] == "OSL"]
+    status["oslo"] = {"as_of_date": OSLO_AS_OF, "benchmark": OSLO_BENCH_USED or None,
+                      "tickers_attempted": int((osl["type"] == "Stock").sum()),
+                      "tickers_ok": int(((osl["type"] == "Stock") & (osl["data_ok"] == "TRUE")).sum()),
+                      "history_as_of_date": oslo_patch.get("history_as_of_date"),
+                      "patched_from_quote": oslo_patch.get("patched", []),
+                      "quote_failed": oslo_patch.get("failed", [])}
+    if len(osl) and not OSLO_BENCH_USED:
+        log("[warn] no Oslo benchmark returned prices; Oslo rel_/resid_ columns are blank")
 
     n_ok = int((out["data_ok"] == "TRUE").sum())
     fail_rate = 1 - n_ok / len(out)

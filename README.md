@@ -7,6 +7,8 @@ close and writes a screening file for the oversold scanner, which reads it from 
 - S&P 500, S&P MidCap 400 and Nasdaq 100, refreshed each run.
 - About 37 sector and country ETFs, listed in `fetch.py`.
 - Large US-listed stocks outside those lists, plus anything you add, in `tickers/extra.csv`.
+- Oslo Børs (added Dec 2026): the OBX members in `tickers/oslo.csv` (Yahoo symbols ending `.OL`), plus
+  the OSEBX index as their benchmark. The list is kept by hand: OBX rebalances in June and December.
 
 ## Files
 
@@ -55,7 +57,6 @@ Changes are fractions: -0.18 means -18%. Prices are adjusted for splits and divi
 | atr_14_pct | 14-session average true range as a fraction of the close |
 | from_200d_ma | Close vs its 200-session average |
 | high_52w_date, runup_into_high, spike_high | Date of the 52-week closing high; the largest 10-session run-up in the 20 sessions up to it; `TRUE` when that run-up was 40% or more (a squeeze or spike high, which makes `from_52w_high` misleading) |
-| exchange, currency | Always `US` and `USD` (added for Oslo Børs rows, since removed; kept so readers that check them still work) |
 | est_date … insider_buy_value_30d_m | Merged from `data/estimates.csv` (below). Blank when the stock has not been fetched yet |
 | est_gap_5d | `chg_5d − eps_rev_7d_fy1`: price change minus the change in next-year consensus EPS over the same week. Only filled when the estimates were fetched today. Strongly negative = price fell far more than estimates |
 
@@ -97,7 +98,8 @@ their share count is still being fetched.
 | `latest_written` | False if `latest.csv` was kept from the previous run (see below) |
 | `universe_sources` | Where each list came from (`wikipedia`, `github`, `cache` or `none`) and its size |
 | `meta_refresh` | How many metadata entries were refreshed this run |
-| `unfinished_bars_dropped` | Date of today's intraday bar when it was dropped (null otherwise) |
+| `unfinished_bars_dropped` | `{exchange: date}` when today's intraday bar was dropped (empty otherwise) |
+| `oslo` | Oslo `as_of_date`, benchmark, tickers OK/attempted; `history_as_of_date` (the last session in Yahoo's daily history before patching), `patched_from_quote` (symbols whose latest session came from the quote) and `quote_failed` |
 | `estimates` | Estimates fetch counts, including `failed_first_pass` before the retry |
 | `yfinance_version`, `pandas_version` | Library versions |
 
@@ -116,14 +118,15 @@ was and `latest_written` is false. Check `as_of_date` before using the data.
   - 22:15 Mon–Fri, the main run after the US close (22:15 UK in winter, 23:15 in summer).
   - 02:30 Tue–Sat, a backup for a skipped 22:15 run.
   A commit is made only when the data changed (none on US holidays or when a backup run finds nothing new);
-  the commit message is `data: <market date>`.
-- **Unfinished sessions:** a daily bar dated today is dropped until the US session is over (16:30 New
-  York time; `SESSION_DONE` in `fetch.py`), so a late or mid-session run never stores intraday prices as
-  a close. `status.json` → `unfinished_bars_dropped`
+  the commit message is `data: <market date>`. If two runs overlap (a late scheduled run next to a manual
+  one), the second one compares `as_of_date` with what is already pushed and only pushes newer data.
+- **Unfinished sessions:** a daily bar dated today is dropped until that exchange's session is over
+  (16:30 New York time for US rows, 17:00 Oslo time for Oslo rows; `SESSION_DONE` in `fetch.py`), so a late
+  or mid-session run never stores intraday prices as a close. `status.json` → `unfinished_bars_dropped`
   shows when this happened.
 - **Constituent lists:** Wikipedia first, then a GitHub dataset ([datasets/s-and-p-500-companies](https://github.com/datasets/s-and-p-500-companies)
   for the S&P 500, [yfiua/index-constituents](https://github.com/yfiua/index-constituents) for the Nasdaq 100),
-  then the cached copy in `tickers/`. Each list must have a plausible size (e.g. 480–520 for the S&P 500).
+  then the cached copy in `tickers/`. Wikipedia footnote markers (e.g. `TXCP[35]`) are stripped from tickers. Each list must have a plausible size (e.g. 480–520 for the S&P 500).
 - **Prices:** `yf.download` in batches of 100. Tickers missing from a batch are retried with backoff, then
   again in batches of 10. Downloading stops after 8 minutes so a throttled run still finishes and commits.
 - **Metadata:** `Ticker.info` (name, sector) and `fast_info.shares` (company-level share count) are slow and
@@ -159,3 +162,24 @@ Try `limit` = 50 first.
 - **Universe overlap:** a ticker that is already in an index list keeps that list's name and sector.
 - **A core ETF:** add it to `ETFS` in `fetch.py`, and optionally to `ETF_BENCHMARK` (default benchmark SPY).
 - **Index members** update automatically (US lists only).
+- **Oslo:** edit `tickers/oslo.csv` (`ticker,name,sector`, ticker with the `.OL` suffix, GICS sector name).
+
+## Oslo Børs rows
+
+- `exchange` = `OSL`, `currency` = `NOK`: `close`, `high_52w`, `low_52w` are in NOK, `mkt_cap_bn` is NOK
+  billions and `avg_traded_value_20d_m` is NOK millions. US rows have `exchange` = `US`, `currency` = `USD`.
+- `sector_etf` for every Oslo stock is the OSEBX index (the first of `OSLO_BENCH_CANDIDATES` in `fetch.py`
+  that Yahoo returns, normally `OSEBX.OL`); the index itself appears as one row with `type` = `Index`.
+  There are no Norwegian sector ETFs, so the `rel_*` and `resid_*` columns are versus the whole market.
+- Oslo's session date is worked out separately (Norwegian holidays differ). `status.json` → `oslo` holds
+  its `as_of_date`, benchmark and tickers OK/attempted. On a Norwegian holiday Oslo rows are `stale`.
+- **Latest Oslo session from the quote:** between about midnight and late morning Oslo time, Yahoo's
+  daily history for Oslo symbols is often one session behind, while the quote still shows the last close.
+  For each Oslo symbol whose history is behind its quote, the quote's close, high, low and volume are
+  added as that session's bar (`patch_oslo_from_quotes` in `fetch.py`). A quote dated today only counts
+  after 17:00 Oslo time, so intraday prices are never stored. The patched close is not adjusted for a
+  dividend going ex that day; the next run's history replaces it. `status.json` → `oslo.patched_from_quote`
+  lists the patched symbols; if many are patched every day, the history delay has got worse.
+- Yahoo estimates cover the larger Oslo names only; EPS and multiples are in the reporting currency.
+- `--limit N` test runs apply N to US stocks only and always include all Oslo names.
+- The backtest is US only.

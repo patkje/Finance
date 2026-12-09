@@ -1,0 +1,26 @@
+ticker,name,sector
+AKER.OL,Aker,Financials
+AKRBP.OL,Aker BP,Energy
+BNOR.OL,BlueNord,Energy
+BWLPG.OL,BW LPG,Energy
+DNB.OL,DNB Bank,Financials
+EQNR.OL,Equinor,Energy
+FRO.OL,Frontline,Energy
+GJF.OL,Gjensidige Forsikring,Financials
+HAUTO.OL,Hoegh Autoliners,Industrials
+KOG.OL,Kongsberg Gruppen,Industrials
+KMAR.OL,Kongsberg Maritime,Industrials
+MOWI.OL,Mowi,Consumer Staples
+NOD.OL,Nordic Semiconductor,Information Technology
+NHY.OL,Norsk Hydro,Materials
+NAS.OL,Norwegian Air Shuttle,Industrials
+ORK.OL,Orkla,Consumer Staples
+SALM.OL,SalMar,Consumer Staples
+STB.OL,Storebrand,Financials
+SUBC.OL,Subsea 7,Energy
+TEL.OL,Telenor,Communication Services
+TGS.OL,TGS,Energy
+TOM.OL,Tomra Systems,Industrials
+VAR.OL,Var Energi,Energy
+VEND.OL,Vend Marketplaces,Communication Services
+YAR.OL,Yara International,Materials
