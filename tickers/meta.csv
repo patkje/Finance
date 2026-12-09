@@ -31,7 +31,7 @@ AIT,Applied Industrial Technologies,36514982.0,Industrials,2026-12-05
 AIZ,"Assurant, Inc.",49066851.0,Financial Services,2026-12-05
 AJG,Arthur J. Gallagher & Co.,256415000.0,Financial Services,2026-12-05
 AKAM,"Akamai Technologies, Inc.",144229175.0,Technology,2026-12-05
-ALAB,"Astera Labs, Inc.",174782075.0,Technology,2026-12-02
+ALAB,"Astera Labs, Inc.",174782075.0,Technology,2026-12-09
 ALB,Albemarle Corporation,118009849.0,Basic Materials,2026-12-05
 ALGM,"Allegro MicroSystems, Inc.",186483352.0,Technology,2026-12-05
 ALGN,"Align Technology, Inc.",70487053.0,Healthcare,2026-12-05
@@ -215,7 +215,7 @@ CROX,"Crocs, Inc.",45725039.0,Consumer Cyclical,2026-12-05
 CRS,Carpenter Technology Corporatio,49540733.0,Industrials,2026-12-05
 CRUS,"Cirrus Logic, Inc.",49862052.0,Technology,2026-12-05
 CRWD,"CrowdStrike Holdings, Inc.",1030596521.0,Technology,2026-12-05
-CRWV,"CoreWeave, Inc.",556125724.0,Technology,2026-12-02
+CRWV,"CoreWeave, Inc.",556125724.0,Technology,2026-12-09
 CSCO,"Cisco Systems, Inc.",3942448184.0,Technology,2026-12-05
 CSGP,"CoStar Group, Inc.",402337328.0,Real Estate,2026-12-05
 CSL,Carlisle Companies Incorporated,38647658.0,Industrials,2026-12-05
@@ -594,7 +594,7 @@ MU,"Micron Technology, Inc.",1134934313.0,Technology,2026-12-05
 MUR,Murphy Oil Corporation,143349576.0,Energy,2026-12-05
 MUSA,Murphy USA Inc.,18099913.0,Consumer Cyclical,2026-12-05
 MZTI,The Marzetti Company,27242000.0,Consumer Defensive,2026-12-05
-NBIS,Nebius Group N.V.,292902405.0,Communication Services,2026-12-02
+NBIS,Nebius Group N.V.,292902405.0,Communication Services,2026-12-09
 NBIX,"Neurocrine Biosciences, Inc.",101218643.0,Healthcare,2026-12-05
 NCLH,Norwegian Cruise Line Holdings ,459275445.0,Consumer Cyclical,2026-12-05
 NDAQ,"Nasdaq, Inc.",554962751.0,Financial Services,2026-12-05
@@ -723,7 +723,7 @@ RGLD,"Royal Gold, Inc.",84544408.0,Basic Materials,2026-12-08
 RH,RH,18933159.0,Consumer Cyclical,2026-12-08
 RIG,Transocean Ltd (Switzerland),2174921983.0,Energy,2026-12-08
 RJF,"Raymond James Financial, Inc.",191128182.0,Financial Services,2026-12-05
-RKLB,Rocket Lab Corporation,672972165.0,Industrials,2026-12-02
+RKLB,Rocket Lab Corporation,672972165.0,Industrials,2026-12-09
 RKT,"Rocket Companies, Inc.",2837896565.0,Financial Services,2026-12-08
 RL,Ralph Lauren Corporation,59101709.0,Consumer Cyclical,2026-12-05
 RLI,RLI Corp.,91732032.0,Financial Services,2026-12-08
@@ -783,7 +783,7 @@ SOLS,Solstice Advanced Materials Inc,157211032.0,Basic Materials,2026-12-08
 SOLV,Solventum Corporation,169956897.0,Healthcare,2026-12-05
 SON,Sonoco Products Company,98875737.0,Consumer Cyclical,2026-12-08
 SOXX,iShares PHLX SOX Semiconductor ,,,2026-12-08
-SPCX,Space Exploration Technologies ,13581063709.0,Industrials,2026-12-02
+SPCX,Space Exploration Technologies ,13581063709.0,Industrials,2026-12-09
 SPG,"Simon Property Group, Inc.",322470211.0,Real Estate,2026-12-05
 SPGI,S&P Global Inc.,289900000.0,Financial Services,2026-12-05
 SPXC,"SPX Technologies, Inc.",50102017.0,Industrials,2026-12-08
