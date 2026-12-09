@@ -119,3 +119,42 @@ def stop_and_size(atr: float, risk_per_trade: float, atr_months: float, max_size
     stop = max(stop, -0.5)
     size = min(max_size, risk_per_trade / abs(stop)) if stop < 0 else max_size
     return stop, size
+
+
+# ---------- trend and MACD (added Dec 2026) ----------
+
+def macd_frame(close, fast: int = 12, slow: int = 26, signal: int = 9):
+    """MACD line, signal line and histogram (all in price units) for a Series or DataFrame."""
+    macd = close.ewm(span=fast, adjust=False).mean() - close.ewm(span=slow, adjust=False).mean()
+    sig = macd.ewm(span=signal, adjust=False).mean()
+    return macd, sig, macd - sig
+
+
+def trend_profile(s: pd.Series) -> dict:
+    """Latest moving-average and MACD readings for one close series.
+
+    from_sma20 / from_sma50: close vs its 20 / 50-session average. sma50_vs_200: 50-day average vs
+    the 200-day (positive = golden-cross side). macd_hist_pct: MACD histogram as a fraction of the
+    close (positive = MACD above its signal line). macd_below_zero: MACD line below zero (a cross
+    there is the early, still-in-downtrend signal). macd_up_days: sessions since the histogram turned
+    positive (0 = turned today), NaN while it is negative.
+    """
+    out = {k: np.nan for k in ("from_sma20", "from_sma50", "sma50_vs_200", "macd_hist_pct",
+                               "macd_up_days")}
+    out["macd_below_zero"] = np.nan
+    s = s.dropna()
+    if len(s) < 35:
+        return out
+    px = float(s.iloc[-1])
+    out["from_sma20"] = px / s.iloc[-20:].mean() - 1
+    if len(s) >= 50:
+        out["from_sma50"] = px / s.iloc[-50:].mean() - 1
+    if len(s) >= 200:
+        out["sma50_vs_200"] = s.iloc[-50:].mean() / s.iloc[-200:].mean() - 1
+    macd, _, hist = macd_frame(s)
+    out["macd_hist_pct"] = float(hist.iloc[-1] / px)
+    out["macd_below_zero"] = bool(macd.iloc[-1] < 0)
+    if hist.iloc[-1] > 0:
+        neg = np.flatnonzero(hist.to_numpy() <= 0)
+        out["macd_up_days"] = float(len(hist) - 1 - neg[-1] - 1) if len(neg) else np.nan
+    return out

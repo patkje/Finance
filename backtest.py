@@ -34,12 +34,22 @@ import numpy as np   # noqa: E402
 import pandas as pd  # noqa: E402
 
 import fetch         # noqa: E402
+import signals       # noqa: E402
 
 OUT = fetch.DATA / "backtest"
 HORIZONS = (5, 21, 42, 63)
 COOLDOWN = 63
 MIN_TV_M = 20.0
 FIXED_STOP = -0.12
+# entry timing and exits (section 13): wait up to ENTRY_WAIT sessions for a bullish signal; the
+# 31-day profit-sale lock is LOCK sessions; trend exits look from the lock to MAX_SHORT / MAX_LONG
+TIMING_TRIGGERS = ("new_resid_z", "new_dd200_nospike")
+ENTRY_WAIT = 10
+LOCK = 21
+MAX_SHORT = 63
+MAX_LONG = 252
+ENTRIES = ("now", "macd", "sma20")
+EXITS = ("h21", "h63", "sma20x", "sma50x", "trend200")
 DELAY = 3
 
 
@@ -132,6 +142,9 @@ def find_events(close, vol, high, low, sector_of, earn) -> pd.DataFrame:
         "old_dd52": dd52 <= -0.35,
         "new_dd200_nospike": (d200 <= -0.25) & ~last_spike,
     }
+    sma20, sma50 = cs.rolling(20).mean(), cs.rolling(50).mean()
+    sma200 = cs.rolling(200, min_periods=150).mean()
+    _, _, mhist = signals.macd_frame(cs)
     fwd = {h: cs.shift(-h) / cs - 1 for h in HORIZONS}
     fwdb = {h: cb.shift(-h) / cb - 1 for h in HORIZONS}
     idx = cs.index
@@ -191,8 +204,61 @@ def find_events(close, vol, high, low, sector_of, earn) -> pd.DataFrame:
                         rec[f"stop_{name}_hit"] = bool(len(hit))
                         rec[f"stop_{name}_ret"] = float(hit.iloc[0]) if len(hit) else float(path.iloc[-1])
                     rec["raw63"] = float(path.iloc[-1])
+                if trig in TIMING_TRIGGERS:
+                    rec.update(entry_exit(i, cs[t].to_numpy(), cb[t].to_numpy(), b,
+                                          {"macd": mhist[t].to_numpy(), "sma20": sma20[t].to_numpy(),
+                                           "sma50": sma50[t].to_numpy(), "sma200": sma200[t].to_numpy()}))
                 rows.append(rec)
     return pd.DataFrame(rows)
+
+
+def entry_exit(i: int, c: np.ndarray, cb: np.ndarray, beta: float, ind: dict) -> dict:
+    """Entry-timing and exit variants for one event at session i (closes, no costs).
+
+    Entries: now = the trigger close; macd = the first close within ENTRY_WAIT sessions with the MACD
+    histogram above zero; sma20 = the first close within ENTRY_WAIT sessions above the 20-day average.
+    No signal in the window = no trade (wait_<entry> NaN). Exits, counted from the entry:
+    h21 / h63 = fixed 21 / 63 sessions (21 ~ the 31-day lock); sma20x / sma50x = the first close below
+    the 20 / 50-day average from session 21 on, else session 63 (profit-taking between 31 and ~90 days);
+    trend200 = the first close below the 200-day average from session 21 on, else session 252 (long hold).
+    Writes r_<entry>_<exit> (raw), x_<entry>_<exit> (minus beta x sector ETF), d_<entry>_<exit> (sessions).
+    """
+    n, out = len(c), {}
+    for en in ENTRIES:
+        e = None
+        if en == "now":
+            e = i
+        else:
+            for j in range(i, min(i + ENTRY_WAIT + 1, n)):
+                ok = ind["macd"][j] > 0 if en == "macd" else c[j] > ind["sma20"][j]
+                if ok:
+                    e = j
+                    break
+        if e is None:
+            out[f"wait_{en}"] = np.nan
+            continue
+        out[f"wait_{en}"] = e - i
+        for ex in EXITS:
+            k = None
+            if ex in ("h21", "h63"):
+                k = e + (LOCK if ex == "h21" else MAX_SHORT)
+            else:
+                line = {"sma20x": "sma20", "sma50x": "sma50", "trend200": "sma200"}[ex]
+                last = e + (MAX_LONG if ex == "trend200" else MAX_SHORT)
+                if last >= n:
+                    continue
+                k = last
+                for j in range(e + LOCK, last + 1):
+                    if c[j] < ind[line][j]:
+                        k = j
+                        break
+            if k is None or k >= n:
+                continue
+            r = c[k] / c[e] - 1
+            out[f"r_{en}_{ex}"] = r
+            out[f"x_{en}_{ex}"] = r - beta * (cb[k] / cb[e] - 1)
+            out[f"d_{en}_{ex}"] = k - e
+    return out
 
 
 # ---------- summary ----------
@@ -283,7 +349,41 @@ def summarise(ev: pd.DataFrame, meta: dict) -> str:
             table(ev[ev.trigger == "new_resid_z"], ["year"], ["x63"]), ""]
     out += filter_sections(ev, ["x21", "x63"], start=7)
     out += winner_dip_sections(ev, start=11)
+    out += timing_section(ev, start=13)
     return "\n".join(out)
+
+
+def timing_section(ev: pd.DataFrame, start=13) -> list:
+    """Entry timing (now / MACD turn / close above the 20-day) x exit rule, for the two main triggers."""
+    cols = [c for c in ev.columns if c.startswith("r_")]
+    if not cols:
+        return []
+    lines = [f"## {start}. Entry timing and exits (31-day lock, profit-taking to ~90 days, long hold)",
+             "Entries: now = trigger close; macd = first close within 10 sessions with the MACD histogram > 0; "
+             "sma20 = first close within 10 sessions above the 20-day average (no signal = no trade). "
+             "Exits from entry: h21/h63 fixed; sma20x/sma50x = first close below that average from session 21, "
+             "else session 63; trend200 = first close below the 200-day from session 21, else session 252. "
+             "Cells: raw return mean / median / share positive / n, then excess vs beta x sector ETF mean / median, "
+             "then average sessions held. Closes, no costs, no stop.", ""]
+    for label, sub in (("All years", ev), ("Without 2020", ev[ev["year"] != 2020])):
+        lines += [f"**{label}**", "| trigger | entry | traded | exit | raw | excess | sessions |",
+                  "|---|---|---|---|---|---|---|"]
+        for trig in TIMING_TRIGGERS:
+            g = sub[sub["trigger"] == trig]
+            for en in ENTRIES:
+                w = g.get(f"wait_{en}")
+                traded = f"{w.notna().mean():.0%}, wait {w.mean():.1f}" if w is not None and len(g) else "n/a"
+                for ex in EXITS:
+                    r = pd.to_numeric(g.get(f"r_{en}_{ex}"), errors="coerce").dropna()
+                    x = pd.to_numeric(g.get(f"x_{en}_{ex}"), errors="coerce").dropna()
+                    dd = pd.to_numeric(g.get(f"d_{en}_{ex}"), errors="coerce").dropna()
+                    if len(r) < 5:
+                        continue
+                    lines.append(f"| {trig} | {en} | {traded} | {ex} | {r.mean():+.1%} / {r.median():+.1%} / "
+                                 f"{(r > 0).mean():.0%} / n={len(r)} | {x.mean():+.1%} / {x.median():+.1%} | "
+                                 f"{dd.mean():.0f} |")
+        lines.append("")
+    return lines
 
 
 def winner_dip_sections(ev: pd.DataFrame, start=11) -> list:

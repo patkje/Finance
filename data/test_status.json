@@ -1,5 +1,5 @@
 {
-  "run_started_utc": "2026-12-09T11:10:32+00:00",
+  "run_started_utc": "2026-12-09T11:55:26+00:00",
   "as_of_date": "2026-12-08",
   "tickers_attempted": 113,
   "tickers_ok": 113,
@@ -37,7 +37,7 @@
     "refreshed": 1,
     "failed": 2,
     "still_due": 0,
-    "seconds": 31
+    "seconds": 30
   },
   "estimates": {
     "priority": 9,
@@ -45,7 +45,7 @@
     "fetched": 75,
     "failed": 0,
     "failed_first_pass": 0,
-    "seconds": 13
+    "seconds": 9
   },
   "oslo": {
     "as_of_date": "2026-12-08",
@@ -61,7 +61,7 @@
   "ok": true,
   "failure_reason": null,
   "limit": 50,
-  "run_finished_utc": "2026-12-09T11:11:28+00:00",
+  "run_finished_utc": "2026-12-09T11:56:15+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }

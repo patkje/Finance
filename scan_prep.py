@@ -58,6 +58,7 @@ NAME_FIELDS = ["ticker", "name", "type", "sector", "close", "chg_1d", "chg_5d", 
                "resid_1d", "resid_5d", "resid_z_5d", "rel_5d_vs_sector_etf", "beta_sector",
                "from_200d_ma", "from_52w_high", "mkt_cap_bn", "avg_traded_value_20d_m",
                "sector_etf", "atr_14_pct", "mom_12_1", "vol_ratio5", "spike_high",
+               "from_sma20", "from_sma50", "sma50_vs_200", "macd_hist_pct", "macd_below_zero", "macd_up_days",
                "est_date", "eps_rev_7d_fy1", "eps_rev_30d_fy1", "eps_rev_90d_fy1", "est_gap_5d",
                "n_analysts", "forward_pe", "ev_ebitda", "net_debt_ebitda", "earnings_date",
                "insider_buys_30d", "insider_buy_value_30d_m"]

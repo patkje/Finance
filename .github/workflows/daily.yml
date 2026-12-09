@@ -67,17 +67,19 @@ jobs:
             # Another run (e.g. a late scheduled run next to a manual one) pushed first.
             # Data files would conflict in a rebase, so compare dates instead.
             sleep $((i * 5))
-            git fetch -q origin main
-            REMOTE=$(git show origin/main:data/status.json 2>/dev/null | jq -r '.as_of_date // empty')
-            REMOTE_OSL=$(git show origin/main:data/status.json 2>/dev/null | jq -r '.oslo.as_of_date // empty')
+            BR="${GITHUB_REF_NAME}"
+            git fetch -q origin "$BR"
+            REMOTE=$(git show "origin/$BR:data/status.json" 2>/dev/null | jq -r '.as_of_date // empty')
+            REMOTE_OSL=$(git show "origin/$BR:data/status.json" 2>/dev/null | jq -r '.oslo.as_of_date // empty')
             OSL=$(jq -r '.oslo.as_of_date // empty' data/status.json 2>/dev/null)
-            if [ -n "$REMOTE" ] && [ -n "$DATE" ] && [ ! "$REMOTE" \< "$DATE" ] \
+            # test runs (limit set) write test_* files only, so they never skip
+            if [ -z "${{ github.event.inputs.limit }}" ] && [ -n "$REMOTE" ] && [ -n "$DATE" ] && [ ! "$REMOTE" \< "$DATE" ] \
                && [ ! "$REMOTE_OSL" \< "$OSL" ] && [ "${{ steps.fetch.outputs.degraded }}" != "1" ]; then
               echo "Another run already saved data for $REMOTE / Oslo $REMOTE_OSL (this run: $DATE / $OSL); nothing to push"
               exit 0
             fi
             OURS=$(git rev-parse HEAD)
-            git reset -q --hard origin/main
+            git reset -q --hard "origin/$BR"
             git checkout "$OURS" -- data tickers
             git add data tickers
             git commit -q -m "data: ${DATE:-$(date -u +%F)}" || exit 0
