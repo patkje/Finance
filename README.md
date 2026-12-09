@@ -57,6 +57,8 @@ Changes are fractions: -0.18 means -18%. Prices are adjusted for splits and divi
 | atr_14_pct | 14-session average true range as a fraction of the close |
 | from_200d_ma | Close vs its 200-session average |
 | high_52w_date, runup_into_high, spike_high | Date of the 52-week closing high; the largest 10-session run-up in the 20 sessions up to it; `TRUE` when that run-up was 40% or more (a squeeze or spike high, which makes `from_52w_high` misleading) |
+| mom_12_1 | 12-1 month momentum: close 21 sessions ago / close 252 sessions ago − 1 (the year before the latest month). Blank with under 253 sessions of history. The job downloads 2 years for this; all other price metrics use the last 252 sessions |
+| vol_ratio5 | Average volume of the last 5 sessions / average volume of the 60 sessions before them (as in the backtest's volume filter) |
 | est_date … insider_buy_value_30d_m | Merged from `data/estimates.csv` (below). Blank when the stock has not been fetched yet |
 | est_gap_5d | `chg_5d − eps_rev_7d_fy1`: price change minus the change in next-year consensus EPS over the same week. Only filled when the estimates were fetched today. Strongly negative = price fell far more than estimates |
 
