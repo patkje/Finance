@@ -646,6 +646,7 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
             if len(vv) >= 5:
                 rec["avg_traded_value_20d_m"] = (s.reindex(vv.index) * vv).iloc[-20:].mean() / 1e6
             rec.update(momentum_volume(s_full, vv))
+            rec.update(signals.trend_profile(s_full))
             if s.index.max() != ref_date:
                 issues.append(f"stale:{rec['as_of_date']}")
             if len(s) < MIN_BARS:
@@ -705,7 +706,9 @@ def compute(universe, meta, close, vol, high=None, low=None) -> pd.DataFrame:
             # added Dec 2026 for Oslo Børs (US rows: exchange US, currency USD)
             "exchange", "currency",
             # added Dec 2026: filters from the backtest (sections 7-12 of data/backtest/summary.md)
-            "mom_12_1", "vol_ratio5"]
+            "mom_12_1", "vol_ratio5",
+            # added Dec 2026: moving averages and MACD, for entry timing (backtest section 13)
+            "from_sma20", "from_sma50", "sma50_vs_200", "macd_hist_pct", "macd_below_zero", "macd_up_days"]
     for c in cols:
         if c not in out:
             out[c] = np.nan
