@@ -7,7 +7,7 @@ scan reads a few hundred lines instead of thousands. It changes nothing: no file
 Usage (from the repo root):
     python scan_prep.py --rules "lock=31 cap=2 tv=20 d1=-0.10 d5=-0.15 dd52=-0.35 stop=-0.12 maxsize=0.05
                          days=60 rz=-2.5 rf=-0.08 d200=-0.25 risk=0.005 atrm=1 ddcap=3" \
-                        --watchlist watchlist.csv [--added-today 0] [--include-oslo]
+                        --watchlist watchlist.csv [--added-today 0] [--market US|OSL]
 
 --rules: the tracker's Rules values as key=value pairs (fractions, not percentages):
     cap   B4 minimum market cap ($bn)          tv    B5 minimum 20-day traded value ($m)
@@ -128,13 +128,19 @@ def rnd(x, n=4):
 
 # ---------- data ----------
 
-def load_latest(include_oslo: bool) -> pd.DataFrame:
+def is_osl_row(d: pd.DataFrame) -> pd.Series:
+    osl = d["ticker"].astype(str).str.endswith(".OL")
+    if "exchange" in d.columns:
+        osl |= d["exchange"].fillna("US") == "OSL"
+    return osl
+
+
+def load_latest(market: str) -> pd.DataFrame:
+    """Rows for one market: US (default) or OSL (Oslo stocks and the OSEBX benchmark row)."""
     d = pd.read_csv(DATA / "latest.csv", dtype={"data_ok": str, "spike_high": str})
     d = d[d["data_ok"].astype(str).str.upper() == "TRUE"]
-    if not include_oslo:
-        if "exchange" in d.columns:
-            d = d[d["exchange"].fillna("US") != "OSL"]
-        d = d[~d["ticker"].astype(str).str.endswith(".OL")]
+    osl = is_osl_row(d)
+    d = d[osl] if market == "OSL" else d[~osl]
     return d.reset_index(drop=True)
 
 
@@ -197,13 +203,15 @@ def main(argv=None):
     ap.add_argument("--watchlist", default="", help="CSV file, or - for stdin")
     ap.add_argument("--added-today", type=int, default=0,
                     help="deep-drawdown names already added for this as-of session (repeat runs)")
-    ap.add_argument("--include-oslo", action="store_true")
+    ap.add_argument("--market", choices=["US", "OSL"], default="US",
+                    help="US (default) or OSL: Oslo stocks vs OSEBX, values in NOK; pass the Oslo "
+                         "cap / tv / ddcap rules and the Oslo Watchlist rows")
     ap.add_argument("--max-review", type=int, default=12)
     args = ap.parse_args(argv)
     rules = parse_rules(args.rules)
 
     status = json.loads((DATA / "status.json").read_text())
-    d = load_latest(args.include_oslo)
+    d = load_latest(args.market)
     by = d.set_index("ticker")
     as_of = dt.date.fromisoformat(status["as_of_date"])
     hist = history_files()
@@ -297,7 +305,7 @@ def main(argv=None):
     updates, sector_cands = [], {}
     for _, w in wl.iterrows():
         t = str(w["ticker"]).strip()
-        if not t or t.endswith(".OL"):
+        if not t or t.endswith(".OL") != (args.market == "OSL"):
             continue
         st = str(w.get("status", "")).strip()
         g, fall = num(w.get("price")), num(w.get("fall"))
@@ -359,7 +367,9 @@ def main(argv=None):
                  "oslo_as_of": (status.get("oslo") or {}).get("as_of_date"),
                  "v2": v2, "mom": "mom_12_1" in d.columns, "history_sessions": len(hist),
                  "rules": rules},
-        "market": {"SPY_1d": chg("SPY"), "QQQ_1d": chg("QQQ")},
+        "market": ({"OSEBX_1d": chg("OSEBX.OL"), "OSEBX_5d": chg("OSEBX.OL", "chg_5d")}
+                   if args.market == "OSL" else {"SPY_1d": chg("SPY"), "QQQ_1d": chg("QQQ")}),
+        "market_scope": args.market,
         "review": review,
         "retriggered": retriggered,
         "deep": deep,

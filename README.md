@@ -207,4 +207,5 @@ python scan_prep.py --rules "cap=2 tv=20 d1=-0.10 d5=-0.15 dd52=-0.35 stop=-0.12
   (latest price, change since flag, suggested Recovered/Broken/Dropped, sessions since flag, the
   sector ETF's price at flag when missing, and 21/42/63-session excess returns now due),
   `sector_candidates`, `market` and `meta`.
-- Oslo rows are left out unless `--include-oslo` is given.
+- `--market OSL` screens the Oslo stocks instead (vs OSEBX, values in NOK): pass the Oslo `cap`, `tv` and `ddcap`
+  and the `.OL` Watchlist rows. The default `--market US` leaves Oslo out.
