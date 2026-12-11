@@ -1,5 +1,5 @@
 {
-  "run_started_utc": "2026-12-11T11:35:33+00:00",
+  "run_started_utc": "2026-12-11T18:33:43+00:00",
   "as_of_date": "2026-12-10",
   "tickers_attempted": 987,
   "tickers_ok": 987,
@@ -29,7 +29,6 @@
     }
   },
   "unfinished_bars_dropped": {
-    "OSL": "2026-12-11",
     "US": "2026-12-11"
   },
   "meta_refresh": {
@@ -37,22 +36,22 @@
     "refreshed": 1,
     "failed": 2,
     "still_due": 0,
-    "seconds": 31
+    "seconds": 30
   },
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 896,
-    "failed": 53,
-    "failed_first_pass": 95,
-    "seconds": 96
+    "fetched": 949,
+    "failed": 0,
+    "failed_first_pass": 0,
+    "seconds": 111
   },
   "oslo": {
-    "as_of_date": "2026-12-10",
+    "as_of_date": "2026-12-11",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
     "tickers_ok": 25,
-    "history_as_of_date": "2026-12-10",
+    "history_as_of_date": "2026-12-11",
     "patched_from_quote": [],
     "quote_failed": []
   },
@@ -61,7 +60,7 @@
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-11T11:38:25+00:00",
+  "run_finished_utc": "2026-12-11T18:37:10+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
