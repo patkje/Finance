@@ -1,10 +1,13 @@
 {
-  "run_started_utc": "2026-12-15T21:59:38+00:00",
-  "as_of_date": "2026-12-15",
+  "run_started_utc": "2026-12-16T09:51:26+00:00",
+  "as_of_date": "2026-12-14",
   "tickers_attempted": 987,
-  "tickers_ok": 987,
-  "fail_rate": 0.0,
-  "failed": [],
+  "tickers_ok": 985,
+  "fail_rate": 0.002,
+  "failed": [
+    "HUBB",
+    "OSEBX.OL"
+  ],
   "latest_written": true,
   "universe_sources": {
     "sp500": {
@@ -28,10 +31,13 @@
       "count": 25
     }
   },
-  "unfinished_bars_dropped": {},
+  "unfinished_bars_dropped": {
+    "OSL": "2026-12-16",
+    "US": "2026-12-16"
+  },
   "meta_refresh": {
-    "due": 3,
-    "refreshed": 1,
+    "due": 9,
+    "refreshed": 7,
     "failed": 2,
     "still_due": 0,
     "seconds": 31
@@ -39,10 +45,10 @@
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 546,
-    "failed": 403,
-    "failed_first_pass": 403,
-    "seconds": 272
+    "fetched": 474,
+    "failed": 475,
+    "failed_first_pass": 475,
+    "seconds": 84
   },
   "oslo": {
     "as_of_date": "2026-12-15",
@@ -53,12 +59,21 @@
     "patched_from_quote": [],
     "quote_failed": []
   },
-  "failures": [],
+  "failures": [
+    {
+      "ticker": "HUBB",
+      "issue": "stale:2026-12-15"
+    },
+    {
+      "ticker": "OSEBX.OL",
+      "issue": "stale:2026-12-14"
+    }
+  ],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-15T22:06:12+00:00",
+  "run_finished_utc": "2026-12-16T09:54:14+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
