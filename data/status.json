@@ -1,10 +1,12 @@
 {
-  "run_started_utc": "2026-12-18T06:44:21+00:00",
+  "run_started_utc": "2026-12-18T08:39:05+00:00",
   "as_of_date": "2026-12-17",
   "tickers_attempted": 987,
-  "tickers_ok": 987,
-  "fail_rate": 0.0,
-  "failed": [],
+  "tickers_ok": 986,
+  "fail_rate": 0.001,
+  "failed": [
+    "OSEBX.OL"
+  ],
   "latest_written": true,
   "universe_sources": {
     "sp500": {
@@ -28,7 +30,10 @@
       "count": 25
     }
   },
-  "unfinished_bars_dropped": {},
+  "unfinished_bars_dropped": {
+    "OSL": "2026-12-18",
+    "US": "2026-12-18"
+  },
   "meta_refresh": {
     "due": 3,
     "refreshed": 1,
@@ -39,52 +44,31 @@
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 477,
-    "failed": 472,
-    "failed_first_pass": 472,
-    "seconds": 106
+    "fetched": 468,
+    "failed": 481,
+    "failed_first_pass": 481,
+    "seconds": 99
   },
   "oslo": {
-    "as_of_date": "2026-12-17",
+    "as_of_date": "2026-12-16",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
     "tickers_ok": 25,
     "history_as_of_date": "2026-12-16",
-    "patched_from_quote": [
-      "AKER.OL",
-      "AKRBP.OL",
-      "BNOR.OL",
-      "BWLPG.OL",
-      "DNB.OL",
-      "EQNR.OL",
-      "FRO.OL",
-      "GJF.OL",
-      "HAUTO.OL",
-      "KMAR.OL",
-      "KOG.OL",
-      "MOWI.OL",
-      "NAS.OL",
-      "NHY.OL",
-      "NOD.OL",
-      "ORK.OL",
-      "SALM.OL",
-      "STB.OL",
-      "SUBC.OL",
-      "TEL.OL",
-      "TGS.OL",
-      "TOM.OL",
-      "VAR.OL",
-      "VEND.OL",
-      "YAR.OL"
-    ],
+    "patched_from_quote": [],
     "quote_failed": []
   },
-  "failures": [],
+  "failures": [
+    {
+      "ticker": "OSEBX.OL",
+      "issue": "stale:2026-12-17"
+    }
+  ],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-18T06:47:33+00:00",
+  "run_finished_utc": "2026-12-18T08:42:03+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
