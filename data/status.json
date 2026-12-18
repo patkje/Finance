@@ -1,12 +1,10 @@
 {
-  "run_started_utc": "2026-12-18T01:30:07+00:00",
-  "as_of_date": "2026-12-16",
+  "run_started_utc": "2026-12-18T06:44:21+00:00",
+  "as_of_date": "2026-12-17",
   "tickers_attempted": 987,
-  "tickers_ok": 986,
-  "fail_rate": 0.001,
-  "failed": [
-    "TXCP"
-  ],
+  "tickers_ok": 987,
+  "fail_rate": 0.0,
+  "failed": [],
   "latest_written": true,
   "universe_sources": {
     "sp500": {
@@ -41,10 +39,10 @@
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 604,
-    "failed": 345,
-    "failed_first_pass": 345,
-    "seconds": 109
+    "fetched": 477,
+    "failed": 472,
+    "failed_first_pass": 472,
+    "seconds": 106
   },
   "oslo": {
     "as_of_date": "2026-12-17",
@@ -68,9 +66,7 @@
       "NAS.OL",
       "NHY.OL",
       "NOD.OL",
-      "OBX.OL",
       "ORK.OL",
-      "OSEBX.OL",
       "SALM.OL",
       "STB.OL",
       "SUBC.OL",
@@ -83,17 +79,12 @@
     ],
     "quote_failed": []
   },
-  "failures": [
-    {
-      "ticker": "TXCP",
-      "issue": "stale:2026-12-17"
-    }
-  ],
+  "failures": [],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-18T01:33:08+00:00",
+  "run_finished_utc": "2026-12-18T06:47:33+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
