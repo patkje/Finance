@@ -7,6 +7,11 @@ name: Oversold trigger backtest
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "events = trigger backtest (summary.md); portfolio = account simulation (portfolio.md)"
+        type: choice
+        options: [events, portfolio]
+        default: events
       limit:
         description: "Test run: only the first N stocks (blank = full universe)"
         required: false
@@ -38,7 +43,18 @@ jobs:
         run: |
           ARGS="--earnings-budget ${{ github.event.inputs.earnings_budget || '1500' }}"
           if [ -n "${{ github.event.inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ github.event.inputs.limit }}"; fi
-          python backtest.py $ARGS
+          if [ "${{ github.event.inputs.mode }}" = "portfolio" ]; then
+            python portfolio.py $ARGS --save-inputs "$RUNNER_TEMP/inputs.pkl.gz"
+          else
+            python backtest.py $ARGS
+          fi
+      - name: Keep the downloaded prices for a week, so variants can be re-run without Yahoo
+        if: github.event.inputs.mode == 'portfolio'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-inputs
+          path: ${{ runner.temp }}/inputs.pkl.gz
+          retention-days: 7
       - name: Commit results
         run: |
           git config user.name "price-screen-bot"
