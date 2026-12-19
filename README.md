@@ -149,6 +149,13 @@ earnings vs no earnings, by severity, by entry now vs 3 sessions later, and by s
 `data/backtest/summary.md`. It has survivorship bias (today's members only), so compare rows, not levels.
 Try `limit` = 50 first.
 
+### Portfolio simulation
+
+Same workflow with mode = portfolio (about 30 minutes). `portfolio.py` runs an account under the scan's rules (next-close
+fills, 31-day lock, ATR stops, sizing, sector caps, costs) and compares it with SPY and with random stocks of similar
+volatility bought on the same days. Writes `portfolio.md`, `portfolio_curves.csv.gz` and `portfolio_trades.csv.gz` to
+`data/backtest/`. It does not simulate the 0-10 score, and it has the same survivorship bias.
+
 ## Running it
 
 - **Manual run:** Actions tab → "Daily price screen" → "Run workflow".
