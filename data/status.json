@@ -1,11 +1,12 @@
 {
-  "run_started_utc": "2026-12-18T08:39:05+00:00",
+  "run_started_utc": "2026-12-19T01:19:22+00:00",
   "as_of_date": "2026-12-17",
   "tickers_attempted": 987,
-  "tickers_ok": 986,
-  "fail_rate": 0.001,
+  "tickers_ok": 985,
+  "fail_rate": 0.002,
   "failed": [
-    "OSEBX.OL"
+    "GHC",
+    "TXCP"
   ],
   "latest_written": true,
   "universe_sources": {
@@ -30,45 +31,74 @@
       "count": 25
     }
   },
-  "unfinished_bars_dropped": {
-    "OSL": "2026-12-18",
-    "US": "2026-12-18"
-  },
+  "unfinished_bars_dropped": {},
   "meta_refresh": {
-    "due": 3,
-    "refreshed": 1,
-    "failed": 2,
-    "still_due": 0,
-    "seconds": 30
+    "due": 780,
+    "refreshed": 727,
+    "failed": 7,
+    "still_due": 46,
+    "seconds": 188
   },
   "estimates": {
     "priority": 150,
-    "priority_ok": 150,
-    "fetched": 468,
-    "failed": 481,
-    "failed_first_pass": 481,
-    "seconds": 99
+    "priority_ok": 0,
+    "fetched": 0,
+    "failed": 789,
+    "failed_first_pass": 949,
+    "seconds": 300
   },
   "oslo": {
-    "as_of_date": "2026-12-16",
+    "as_of_date": "2026-12-18",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
     "tickers_ok": 25,
-    "history_as_of_date": "2026-12-16",
-    "patched_from_quote": [],
+    "history_as_of_date": "2026-12-17",
+    "patched_from_quote": [
+      "AKER.OL",
+      "AKRBP.OL",
+      "BNOR.OL",
+      "BWLPG.OL",
+      "DNB.OL",
+      "EQNR.OL",
+      "FRO.OL",
+      "GJF.OL",
+      "HAUTO.OL",
+      "KMAR.OL",
+      "KOG.OL",
+      "MOWI.OL",
+      "NAS.OL",
+      "NHY.OL",
+      "NOD.OL",
+      "OBX.OL",
+      "ORK.OL",
+      "OSEBX.OL",
+      "SALM.OL",
+      "STB.OL",
+      "SUBC.OL",
+      "TEL.OL",
+      "TGS.OL",
+      "TOM.OL",
+      "VAR.OL",
+      "VEND.OL",
+      "YAR.OL"
+    ],
     "quote_failed": []
   },
   "failures": [
     {
-      "ticker": "OSEBX.OL",
-      "issue": "stale:2026-12-17"
+      "ticker": "GHC",
+      "issue": "stale:2026-12-18"
+    },
+    {
+      "ticker": "TXCP",
+      "issue": "stale:2026-12-18"
     }
   ],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-18T08:42:03+00:00",
+  "run_finished_utc": "2026-12-19T01:28:29+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
