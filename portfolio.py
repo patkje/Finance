@@ -123,12 +123,12 @@ def picks(s: dict, kind: str) -> list:
 
 
 def simulate(s: dict, cand: list, hold=63, idle="BIL", start=253, end=None, sector_names=2, sector_cap=0.15,
-             max_new=MAX_NEW, cost=COST, max_size=0.05, risk=0.005, rng=None, wipe=0.0, wipe_ret=-0.6,
+             max_new=MAX_NEW, cost=COST, max_size=0.05, risk=0.005, rng=None, match=False, wipe=0.0, wipe_ret=-0.6,
              wipe_rng=None):
     """Returns (daily equity Series, trades DataFrame, invested share Series).
 
     rng: placebo mode. Each name the rules would buy is replaced by a random eligible stock, any sector
-    with room, on the same day. wipe: chance that a trade ends at `wipe_ret` (stands in for delisted losers).
+    with room, on the same day (match=True: one of the 40 stocks closest in ATR). wipe: chance that a trade ends at `wipe_ret` (stands in for delisted losers).
     """
     px, atr, sec, idx = s["px"], s["atr"], s["sector"], s["idx"]
     n = len(idx) if end is None else end
@@ -197,7 +197,11 @@ def simulate(s: dict, cand: list, hold=63, idle="BIL", start=253, end=None, sect
                 if pool is None:
                     pool = [int(q) for q in rng.permutation(np.flatnonzero(s["ok"][i]))]
                 chosen = {b[0] for b in buys}
-                k = next((q for q in pool if q not in pos and q not in chosen
+                near = pool
+                if match:
+                    near = sorted(pool, key=lambda q: abs(atr[i, q] - atr[i, k]) if atr[i, q] > 0 else 9.0)[:40]
+                    near = [near[j] for j in rng.permutation(len(near))]
+                k = next((q for q in near if q not in pos and q not in chosen
                           and i - last_entry.get(q, -10 ** 9) >= COOLDOWN
                           and taken.get(sec[q], 0) < sector_names), None)
                 if k is None:
@@ -311,22 +315,27 @@ def report(s: dict, placebo=200) -> tuple[str, pd.DataFrame, pd.DataFrame]:
         for nm, a, b in (("before", start, cut), ("after", cut, n)):
             e, t, inv = simulate(s, P[k], start=a, end=b)
             L.append(perf_row(f"{KINDS[k]}: {nm}", e, spy, rf, t, inv))
+    for k in ("both", "deep", "deep_stress"):
+        for nm, a, b in (("before", start, cut), ("after", cut, n)):
+            e, t, inv = simulate(s, P[k], start=a, end=b, idle="SPY")
+            L.append(perf_row(f"{KINDS[k]}, idle in SPY: {nm}", e, spy, rf, t, inv))
     L.append(perf_row("SPY: before", spy.iloc[start:cut], spy, rf))
     L.append(perf_row("SPY: after", spy.iloc[cut:], spy, rf))
 
-    L += ["", f"## 4. Placebo: random stocks, same days, same rules ({placebo} runs)",
-          "| strategy | real CAGR | random CAGR median (5-95%) | share of random runs beaten | real trade mean | "
-          "random trade mean |", "|---|---|---|---|---|---|"]
+    L += ["", f"## 4. Placebo: other stocks, same days, same rules ({placebo} runs each)",
+          "| strategy | comparison | real CAGR | placebo CAGR median (5-95%) | share of placebo runs beaten | "
+          "real trade mean | placebo trade mean |", "|---|---|---|---|---|---|---|"]
     for k in ("both", "resid_quiet", "deep", "deep_stress"):
-        c, tm = [], []
-        for r in range(placebo):
-            e, t, _ = simulate(s, P[k], start=start, rng=np.random.default_rng(r))
-            c.append(perf(e, spy, rf)["cagr"])
-            tm.append(t.ret.mean())
-        real = perf(keep[k][0], spy, rf)["cagr"]
-        q = np.percentile(c, [5, 50, 95])
-        L.append(f"| {KINDS[k]} | {pc(real)} | {pc(q[1])} ({pc(q[0])} to {pc(q[2])}) | "
-                 f"{np.mean(np.array(c) < real):.0%} | {pc(keep[k][1].ret.mean())} | {pc(np.mean(tm))} |")
+        for match, lab in ((False, "any random stock"), (True, "random stock, similar volatility")):
+            c, tm = [], []
+            for r in range(placebo):
+                e, t, _ = simulate(s, P[k], start=start, rng=np.random.default_rng(r), match=match)
+                c.append(perf(e, spy, rf)["cagr"])
+                tm.append(t.ret.mean())
+            real = perf(keep[k][0], spy, rf)["cagr"]
+            q = np.percentile(c, [5, 50, 95])
+            L.append(f"| {KINDS[k]} | {lab} | {pc(real)} | {pc(q[1])} ({pc(q[0])} to {pc(q[2])}) | "
+                     f"{np.mean(np.array(c) < real):.0%} | {pc(keep[k][1].ret.mean())} | {pc(np.mean(tm))} |")
 
     L += ["", "## 5. Sensitivity (T-bills)", HEAD]
     for k in ("deep", "deep_stress"):
