@@ -1,12 +1,12 @@
 {
-  "run_started_utc": "2026-12-23T02:22:29+00:00",
+  "run_started_utc": "2026-12-23T08:59:16+00:00",
   "as_of_date": "2026-12-21",
-  "tickers_attempted": 987,
-  "tickers_ok": 985,
+  "tickers_attempted": 986,
+  "tickers_ok": 984,
   "fail_rate": 0.002,
   "failed": [
-    "GHC",
-    "TXCP"
+    "HUBB",
+    "OSEBX.OL"
   ],
   "latest_written": true,
   "universe_sources": {
@@ -31,10 +31,13 @@
       "count": 25
     }
   },
-  "unfinished_bars_dropped": {},
+  "unfinished_bars_dropped": {
+    "OSL": "2026-12-23",
+    "US": "2026-12-23"
+  },
   "meta_refresh": {
-    "due": 9,
-    "refreshed": 7,
+    "due": 4,
+    "refreshed": 2,
     "failed": 2,
     "still_due": 0,
     "seconds": 31
@@ -42,63 +45,35 @@
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 511,
-    "failed": 438,
-    "failed_first_pass": 438,
-    "seconds": 167
+    "fetched": 458,
+    "failed": 490,
+    "failed_first_pass": 490,
+    "seconds": 79
   },
   "oslo": {
     "as_of_date": "2026-12-22",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
     "tickers_ok": 25,
-    "history_as_of_date": "2026-12-21",
-    "patched_from_quote": [
-      "AKER.OL",
-      "AKRBP.OL",
-      "BNOR.OL",
-      "BWLPG.OL",
-      "DNB.OL",
-      "EQNR.OL",
-      "FRO.OL",
-      "GJF.OL",
-      "HAUTO.OL",
-      "KMAR.OL",
-      "KOG.OL",
-      "MOWI.OL",
-      "NAS.OL",
-      "NHY.OL",
-      "NOD.OL",
-      "OBX.OL",
-      "ORK.OL",
-      "OSEBX.OL",
-      "SALM.OL",
-      "STB.OL",
-      "SUBC.OL",
-      "TEL.OL",
-      "TGS.OL",
-      "TOM.OL",
-      "VAR.OL",
-      "VEND.OL",
-      "YAR.OL"
-    ],
+    "history_as_of_date": "2026-12-22",
+    "patched_from_quote": [],
     "quote_failed": []
   },
   "failures": [
     {
-      "ticker": "GHC",
+      "ticker": "HUBB",
       "issue": "stale:2026-12-22"
     },
     {
-      "ticker": "TXCP",
-      "issue": "stale:2026-12-22"
+      "ticker": "OSEBX.OL",
+      "issue": "stale:2026-12-21"
     }
   ],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-23T02:27:02+00:00",
+  "run_finished_utc": "2026-12-23T09:02:01+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }

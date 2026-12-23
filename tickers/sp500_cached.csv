@@ -12,7 +12,6 @@ APD,Materials,Air Products
 ABNB,Consumer Discretionary,Airbnb
 AKAM,Information Technology,Akamai Technologies
 ALB,Materials,Albemarle Corporation
-ARE,Real Estate,Alexandria Real Estate Equities
 ALGN,Health Care,Align Technology
 ALLE,Industrials,Allegion
 LNT,Utilities,Alliant Energy
@@ -96,6 +95,7 @@ CF,Materials,CF Industries
 CRL,Health Care,Charles River Laboratories
 SCHW,Financials,Charles Schwab Corporation
 CHTR,Communication Services,Charter Communications
+LNG,Energy,Cheniere Energy
 CVX,Energy,Chevron Corporation
 CMG,Consumer Discretionary,Chipotle Mexican Grill
 CB,Financials,Chubb Limited
@@ -319,7 +319,6 @@ MPWR,Information Technology,Monolithic Power Systems
 MNST,Consumer Staples,Monster Beverage
 MCO,Financials,Moody's Corporation
 MS,Financials,Morgan Stanley
-MOS,Materials,Mosaic Company (The)
 MSI,Information Technology,Motorola Solutions
 MSCI,Financials,MSCI
 NDAQ,Financials,"Nasdaq, Inc."
@@ -393,6 +392,7 @@ RVTY,Health Care,Revvity
 HOOD,Financials,Robinhood Markets
 RKT,Financials,Rocket Companies
 ROK,Industrials,Rockwell Automation
+ROIV,Health Care,Roivant Sciences
 ROL,Industrials,"Rollins, Inc."
 ROP,Information Technology,Roper Technologies
 ROST,Consumer Discretionary,Ross Stores
