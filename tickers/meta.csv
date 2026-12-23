@@ -33,7 +33,7 @@ AJG,Arthur J. Gallagher & Co.,256415000.0,Financial Services,2026-12-19
 AKAM,"Akamai Technologies, Inc.",144229175.0,Technology,2026-12-19
 AKER.OL,AKER,73724281.0,Industrials,2026-12-22
 AKRBP.OL,AKER BP,631908353.0,Energy,2026-12-22
-ALAB,"Astera Labs, Inc.",174782075.0,Technology,2026-12-16
+ALAB,"Astera Labs, Inc.",174782075.0,Technology,2026-12-23
 ALB,Albemarle Corporation,118009849.0,Basic Materials,2026-12-19
 ALGM,"Allegro MicroSystems, Inc.",186483352.0,Technology,2026-12-19
 ALGN,"Align Technology, Inc.",70487053.0,Healthcare,2026-12-19
@@ -219,7 +219,7 @@ CROX,"Crocs, Inc.",45725039.0,Consumer Cyclical,2026-12-19
 CRS,Carpenter Technology Corporatio,49540733.0,Industrials,2026-12-19
 CRUS,"Cirrus Logic, Inc.",49862052.0,Technology,2026-12-19
 CRWD,"CrowdStrike Holdings, Inc.",1030596521.0,Technology,2026-12-19
-CRWV,"CoreWeave, Inc.",563125724.0,Technology,2026-12-16
+CRWV,"CoreWeave, Inc.",563125724.0,Technology,2026-12-23
 CSCO,"Cisco Systems, Inc.",3942448184.0,Technology,2026-12-19
 CSGP,"CoStar Group, Inc.",402337328.0,Real Estate,2026-12-19
 CSL,Carlisle Companies Incorporated,38647658.0,Industrials,2026-12-19
@@ -504,7 +504,7 @@ KHC,The Kraft Heinz Company,1183828946.0,Consumer Defensive,2026-12-19
 KIM,Kimco Realty Corporation (HC),664488625.0,Real Estate,2026-12-19
 KKR,KKR & Co. Inc.,892139534.0,Financial Services,2026-12-19
 KLAC,KLA Corporation,1302962435.0,Technology,2026-12-19
-KMAR.OL,KONGSBERG MARITIME ASA,,Industrials,2026-12-15
+KMAR.OL,KONGSBERG MARITIME ASA,,Industrials,2026-12-16
 KMB,Kimberly-Clark Corporation,613675314.0,Consumer Defensive,2026-12-19
 KMI,"Kinder Morgan, Inc.",2227715229.0,Energy,2026-12-19
 KNF,Knife Riv Holding Co.,56763420.0,Basic Materials,2026-12-19
@@ -607,7 +607,7 @@ MUR,Murphy Oil Corporation,143349576.0,Energy,2026-12-19
 MUSA,Murphy USA Inc.,18099913.0,Consumer Cyclical,2026-12-19
 MZTI,The Marzetti Company,27242000.0,Consumer Defensive,2026-12-19
 NAS.OL,NORWEGIAN AIR SHUTTLE,1050729677.0,Industrials,2026-12-22
-NBIS,Nebius Group N.V.,292902405.0,Communication Services,2026-12-16
+NBIS,Nebius Group N.V.,292902405.0,Communication Services,2026-12-23
 NBIX,"Neurocrine Biosciences, Inc.",101218643.0,Healthcare,2026-12-19
 NCLH,Norwegian Cruise Line Holdings ,459275445.0,Consumer Cyclical,2026-12-19
 NDAQ,"Nasdaq, Inc.",554962751.0,Financial Services,2026-12-19
@@ -741,7 +741,7 @@ RGLD,"Royal Gold, Inc.",84544408.0,Basic Materials,2026-12-22
 RH,RH,18933791.0,Consumer Cyclical,2026-12-22
 RIG,Transocean Ltd (Switzerland),2188240733.0,Energy,2026-12-22
 RJF,"Raymond James Financial, Inc.",191128182.0,Financial Services,2026-12-19
-RKLB,Rocket Lab Corporation,672972165.0,Industrials,2026-12-16
+RKLB,Rocket Lab Corporation,672972165.0,Industrials,2026-12-23
 RKT,"Rocket Companies, Inc.",2837896565.0,Financial Services,2026-12-22
 RL,Ralph Lauren Corporation,59101709.0,Consumer Cyclical,2026-12-19
 RLI,RLI Corp.,91732032.0,Financial Services,2026-12-22
@@ -802,7 +802,7 @@ SOLS,Solstice Advanced Materials Inc,157211032.0,Basic Materials,2026-12-22
 SOLV,Solventum Corporation,169956897.0,Healthcare,2026-12-19
 SON,Sonoco Products Company,98875737.0,Consumer Cyclical,2026-12-22
 SOXX,iShares PHLX SOX Semiconductor ,,,2026-12-22
-SPCX,Space Exploration Technologies ,13581063709.0,Industrials,2026-12-16
+SPCX,Space Exploration Technologies ,13581063709.0,Industrials,2026-12-23
 SPG,"Simon Property Group, Inc.",322470211.0,Real Estate,2026-12-19
 SPGI,S&P Global Inc.,289900000.0,Financial Services,2026-12-19
 SPXC,"SPX Technologies, Inc.",50102017.0,Industrials,2026-12-22
@@ -878,7 +878,7 @@ TTEK,"Tetra Tech, Inc.",253284146.0,Industrials,2026-12-22
 TTMI,"TTM Technologies, Inc.",105375520.0,Technology,2026-12-22
 TTWO,"Take-Two Interactive Software, ",187213488.0,Communication Services,2026-12-19
 TWLO,Twilio Inc.,154734032.0,Technology,2026-12-19
-TXCP,"Texas Capital Bancshares, Inc.",42430456.0,Financial Services,2026-12-16
+TXCP,"Texas Capital Bancshares, Inc.",42430456.0,Financial Services,2026-12-23
 TXN,Texas Instruments Incorporated,913770316.0,Technology,2026-12-19
 TXNM,"TXNM Energy, Inc.",110125757.0,Utilities,2026-12-22
 TXRH,"Texas Roadhouse, Inc.",65625375.0,Consumer Cyclical,2026-12-22
