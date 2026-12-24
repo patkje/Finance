@@ -1,12 +1,216 @@
 {
-  "run_started_utc": "2026-12-23T08:59:16+00:00",
-  "as_of_date": "2026-12-21",
+  "run_started_utc": "2026-12-24T02:39:48+00:00",
+  "as_of_date": "2026-12-23",
   "tickers_attempted": 986,
-  "tickers_ok": 984,
-  "fail_rate": 0.002,
+  "tickers_ok": 780,
+  "fail_rate": 0.2089,
   "failed": [
+    "ABBV",
+    "ABNB",
+    "ALLE",
+    "GOOG",
+    "AMCR",
+    "APP",
+    "ARES",
+    "ANET",
+    "XYZ",
+    "BE",
+    "CARR",
+    "CVNA",
+    "CDW",
+    "CFG",
+    "COIN",
+    "CEG",
+    "CRWD",
+    "DDOG",
+    "DELL",
+    "FANG",
+    "DASH",
+    "DOW",
+    "P",
+    "EXE",
+    "FDXF",
+    "FTV",
+    "FOXA",
+    "FOX",
+    "GEHC",
+    "GEV",
+    "GDDY",
+    "HPE",
+    "HLT",
+    "HONA",
     "HUBB",
-    "OSEBX.OL"
+    "IR",
+    "INVH",
+    "IQV",
+    "KEYS",
+    "KHC",
+    "LITE",
+    "META",
+    "MRNA",
+    "NWSA",
+    "NWS",
+    "NCLH",
+    "OKTA",
+    "OTIS",
+    "PLTR",
+    "PANW",
+    "PYPL",
+    "PSX",
+    "Q",
+    "RDDT",
+    "HOOD",
+    "RKT",
+    "ROIV",
+    "SNDK",
+    "NOW",
+    "SN",
+    "SW",
+    "SOLV",
+    "SYF",
+    "TWLO",
+    "UBER",
+    "VEEV",
+    "VLTO",
+    "VRT",
+    "VICI",
+    "VST",
+    "VYLR",
+    "WDAY",
+    "ZTS",
+    "AA",
+    "ACI",
+    "AHR",
+    "ALGM",
+    "ALLY",
+    "ALSN",
+    "AM",
+    "AMH",
+    "APG",
+    "APPF",
+    "AR",
+    "ARMK",
+    "AVTR",
+    "AXTA",
+    "BHF",
+    "BILL",
+    "BJ",
+    "BROS",
+    "BRX",
+    "BSY",
+    "BTSG",
+    "BURL",
+    "CART",
+    "CAVA",
+    "CG",
+    "CHWY",
+    "CHYM",
+    "CNH",
+    "CNM",
+    "CR",
+    "CRBG",
+    "CTRE",
+    "CTVA",
+    "DBX",
+    "DOCN",
+    "DOCS",
+    "DOCU",
+    "DT",
+    "DTM",
+    "DUOL",
+    "ELAN",
+    "ELF",
+    "EQH",
+    "ESAB",
+    "ESNT",
+    "FIVE",
+    "FND",
+    "FOUR",
+    "GKOS",
+    "GLPI",
+    "GMED",
+    "GXO",
+    "HGV",
+    "HIMS",
+    "HLI",
+    "HLNE",
+    "HQY",
+    "HR",
+    "HUBS",
+    "IRT",
+    "KD",
+    "KNF",
+    "KNSL",
+    "KRYS",
+    "LIVN",
+    "LNTH",
+    "MEDP",
+    "MP",
+    "MTDR",
+    "MTSI",
+    "MUSA",
+    "NTNX",
+    "NVST",
+    "NVT",
+    "NXT",
+    "OGS",
+    "OLLI",
+    "ONTO",
+    "PATH",
+    "PAYC",
+    "PBF",
+    "PCTY",
+    "PEN",
+    "PFGC",
+    "PINS",
+    "PK",
+    "PLNT",
+    "PR",
+    "PSN",
+    "QLYS",
+    "REXR",
+    "RH",
+    "RYAN",
+    "SAIC",
+    "SARO",
+    "SFM",
+    "SHC",
+    "SITM",
+    "SOLS",
+    "TLN",
+    "TOST",
+    "TRU",
+    "ULS",
+    "USFD",
+    "VNOM",
+    "VNT",
+    "VOYA",
+    "VVV",
+    "WFRD",
+    "WH",
+    "WING",
+    "WMG",
+    "WMS",
+    "YETI",
+    "SPCX",
+    "ARM",
+    "SHOP",
+    "PDD",
+    "FER",
+    "RKLB",
+    "ALAB",
+    "NBIS",
+    "CRWV",
+    "XLC",
+    "XLRE",
+    "KWEB",
+    "ARKK",
+    "INDA",
+    "JETS",
+    "TEAM",
+    "GFS",
+    "ZS",
+    "MDB"
   ],
   "latest_written": true,
   "universe_sources": {
@@ -31,49 +235,889 @@
       "count": 25
     }
   },
-  "unfinished_bars_dropped": {
-    "OSL": "2026-12-23",
-    "US": "2026-12-23"
-  },
+  "unfinished_bars_dropped": {},
   "meta_refresh": {
-    "due": 4,
-    "refreshed": 2,
+    "due": 3,
+    "refreshed": 1,
     "failed": 2,
     "still_due": 0,
-    "seconds": 31
+    "seconds": 30
   },
   "estimates": {
-    "priority": 150,
-    "priority_ok": 150,
-    "fetched": 458,
-    "failed": 490,
-    "failed_first_pass": 490,
-    "seconds": 79
+    "priority": 127,
+    "priority_ok": 127,
+    "fetched": 948,
+    "failed": 0,
+    "failed_first_pass": 362,
+    "seconds": 220
   },
   "oslo": {
-    "as_of_date": "2026-12-22",
+    "as_of_date": "2026-12-23",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
     "tickers_ok": 25,
     "history_as_of_date": "2026-12-22",
-    "patched_from_quote": [],
+    "patched_from_quote": [
+      "AKER.OL",
+      "AKRBP.OL",
+      "BNOR.OL",
+      "BWLPG.OL",
+      "DNB.OL",
+      "EQNR.OL",
+      "FRO.OL",
+      "GJF.OL",
+      "HAUTO.OL",
+      "KMAR.OL",
+      "KOG.OL",
+      "MOWI.OL",
+      "NAS.OL",
+      "NHY.OL",
+      "NOD.OL",
+      "ORK.OL",
+      "OSEBX.OL",
+      "SALM.OL",
+      "STB.OL",
+      "SUBC.OL",
+      "TEL.OL",
+      "TGS.OL",
+      "TOM.OL",
+      "VAR.OL",
+      "VEND.OL",
+      "YAR.OL"
+    ],
     "quote_failed": []
   },
   "failures": [
+    {
+      "ticker": "ABBV",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ABNB",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ALLE",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "GOOG",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "AMCR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "APP",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ARES",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ANET",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "XYZ",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "BE",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CARR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CVNA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CDW",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CFG",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "COIN",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CEG",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CRWD",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DDOG",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DELL",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "FANG",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DASH",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DOW",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "P",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "EXE",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "FDXF",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "FTV",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "FOXA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "FOX",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "GEHC",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "GEV",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "GDDY",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HPE",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HLT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HONA",
+      "issue": "stale:2026-12-22"
+    },
     {
       "ticker": "HUBB",
       "issue": "stale:2026-12-22"
     },
     {
-      "ticker": "OSEBX.OL",
-      "issue": "stale:2026-12-21"
+      "ticker": "IR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "INVH",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "IQV",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "KEYS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "KHC",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "LITE",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "META",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "MRNA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "NWSA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "NWS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "NCLH",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "OKTA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "OTIS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PLTR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PANW",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PYPL",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PSX",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "Q",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "RDDT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HOOD",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "RKT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ROIV",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SNDK",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "NOW",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SN",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SW",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SOLV",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SYF",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "TWLO",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "UBER",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "VEEV",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "VLTO",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "VRT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "VICI",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "VST",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "VYLR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "WDAY",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ZTS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "AA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ACI",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "AHR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ALGM",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ALLY",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ALSN",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "AM",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "AMH",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "APG",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "APPF",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "AR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ARMK",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "AVTR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "AXTA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "BHF",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "BILL",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "BJ",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "BROS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "BRX",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "BSY",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "BTSG",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "BURL",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CART",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CAVA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CG",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CHWY",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CHYM",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CNH",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CNM",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CRBG",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CTRE",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CTVA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DBX",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DOCN",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DOCS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DOCU",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DTM",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "DUOL",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ELAN",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ELF",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "EQH",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ESAB",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ESNT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "FIVE",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "FND",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "FOUR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "GKOS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "GLPI",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "GMED",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "GXO",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HGV",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HIMS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HLI",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HLNE",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HQY",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "HUBS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "IRT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "KD",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "KNF",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "KNSL",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "KRYS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "LIVN",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "LNTH",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "MEDP",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "MP",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "MTDR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "MTSI",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "MUSA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "NTNX",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "NVST",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "NVT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "NXT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "OGS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "OLLI",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ONTO",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PATH",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PAYC",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PBF",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PCTY",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PEN",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PFGC",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PINS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PK",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PLNT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PSN",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "QLYS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "REXR",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "RH",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "RYAN",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SAIC",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SARO",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SFM",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SHC",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SITM",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SOLS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "TLN",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "TOST",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "TRU",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ULS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "USFD",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "VNOM",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "VNT",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "VOYA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "VVV",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "WFRD",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "WH",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "WING",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "WMG",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "WMS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "YETI",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SPCX",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ARM",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "SHOP",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "PDD",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "FER",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "RKLB",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ALAB",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "NBIS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "CRWV",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "XLC",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "XLRE",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "KWEB",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ARKK",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "INDA",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "JETS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "TEAM",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "GFS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "ZS",
+      "issue": "stale:2026-12-22"
+    },
+    {
+      "ticker": "MDB",
+      "issue": "stale:2026-12-22"
     }
   ],
-  "degraded": false,
-  "ok": true,
-  "failure_reason": null,
+  "degraded": true,
+  "ok": false,
+  "failure_reason": "20.9% of tickers failed (threshold 10%)",
   "limit": null,
-  "run_finished_utc": "2026-12-23T09:02:01+00:00",
+  "run_finished_utc": "2026-12-24T02:45:03+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
