@@ -219,6 +219,7 @@ LOPE,Consumer Discretionary,Grand Canyon Education
 LPX,Industrials,Louisiana-Pacific
 LSCC,Information Technology,Lattice Semiconductor
 LSTR,Industrials,Landstar System
+LTH,Consumer Discretionary,"Life Time, Inc."
 M,Consumer Discretionary,Macy's
 MANH,Information Technology,Manhattan Associates
 MAT,Consumer Discretionary,Mattel
@@ -303,7 +304,6 @@ RIG,Energy,Transocean
 RLI,Financials,RLI Corp.
 RMBS,Information Technology,Rambus
 RNR,Financials,RenaissanceRe
-ROIV,Health Care,Roivant Sciences
 RPM,Materials,RPM International
 RRC,Energy,Range Resources
 RRX,Industrials,Regal Rexnord
@@ -344,6 +344,7 @@ SUI,Real Estate,Sun Communities
 SWX,Utilities,Southwest Gas Corp
 SYNA,Information Technology,Synaptics
 TEX,Industrials,Terex
+TGTX,Health Care,TG Therapeutics
 THC,Health Care,Tenet Health
 THG,Financials,Hanover Insurance
 THO,Consumer Discretionary,Thor Industries
@@ -384,7 +385,6 @@ WCC,Industrials,WESCO International
 WEX,Financials,WEX Inc.
 WFRD,Energy,Weatherford International
 WH,Consumer Discretionary,Wyndham Hotels & Resorts
-WHR,Consumer Discretionary,Whirlpool Corporation
 WING,Consumer Discretionary,Wingstop
 WLK,Materials,Westlake Corporation
 WMG,Communication Services,Warner Music Group
