@@ -1,10 +1,12 @@
 {
-  "run_started_utc": "2026-12-24T09:10:55+00:00",
-  "as_of_date": "2026-12-23",
+  "run_started_utc": "2026-12-25T02:36:12+00:00",
+  "as_of_date": "2026-12-24",
   "tickers_attempted": 986,
-  "tickers_ok": 986,
-  "fail_rate": 0.0,
-  "failed": [],
+  "tickers_ok": 985,
+  "fail_rate": 0.001,
+  "failed": [
+    "OSEBX.OL"
+  ],
   "latest_written": true,
   "universe_sources": {
     "sp500": {
@@ -39,10 +41,10 @@
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 470,
-    "failed": 478,
-    "failed_first_pass": 478,
-    "seconds": 84
+    "fetched": 500,
+    "failed": 448,
+    "failed_first_pass": 448,
+    "seconds": 171
   },
   "oslo": {
     "as_of_date": "2026-12-23",
@@ -53,12 +55,17 @@
     "patched_from_quote": [],
     "quote_failed": []
   },
-  "failures": [],
+  "failures": [
+    {
+      "ticker": "OSEBX.OL",
+      "issue": "stale:2026-12-24"
+    }
+  ],
   "degraded": false,
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-24T09:13:46+00:00",
+  "run_finished_utc": "2026-12-25T02:40:41+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
