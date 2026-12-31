@@ -1,6 +1,6 @@
 {
-  "run_started_utc": "2026-12-30T09:43:38+00:00",
-  "as_of_date": "2026-12-29",
+  "run_started_utc": "2026-12-31T02:44:07+00:00",
+  "as_of_date": "2026-12-30",
   "tickers_attempted": 987,
   "tickers_ok": 987,
   "fail_rate": 0.0,
@@ -28,10 +28,7 @@
       "count": 25
     }
   },
-  "unfinished_bars_dropped": {
-    "OSL": "2026-12-30",
-    "US": "2026-12-30"
-  },
+  "unfinished_bars_dropped": {},
   "meta_refresh": {
     "due": 3,
     "refreshed": 1,
@@ -42,18 +39,44 @@
   "estimates": {
     "priority": 150,
     "priority_ok": 150,
-    "fetched": 846,
-    "failed": 103,
-    "failed_first_pass": 415,
-    "seconds": 232
+    "fetched": 835,
+    "failed": 114,
+    "failed_first_pass": 247,
+    "seconds": 111
   },
   "oslo": {
-    "as_of_date": "2026-12-29",
+    "as_of_date": "2026-12-30",
     "benchmark": "OSEBX.OL",
     "tickers_attempted": 25,
     "tickers_ok": 25,
     "history_as_of_date": "2026-12-29",
-    "patched_from_quote": [],
+    "patched_from_quote": [
+      "AKER.OL",
+      "AKRBP.OL",
+      "BNOR.OL",
+      "BWLPG.OL",
+      "DNB.OL",
+      "EQNR.OL",
+      "FRO.OL",
+      "GJF.OL",
+      "HAUTO.OL",
+      "KMAR.OL",
+      "KOG.OL",
+      "MOWI.OL",
+      "NAS.OL",
+      "NHY.OL",
+      "NOD.OL",
+      "ORK.OL",
+      "SALM.OL",
+      "STB.OL",
+      "SUBC.OL",
+      "TEL.OL",
+      "TGS.OL",
+      "TOM.OL",
+      "VAR.OL",
+      "VEND.OL",
+      "YAR.OL"
+    ],
     "quote_failed": []
   },
   "failures": [],
@@ -61,7 +84,7 @@
   "ok": true,
   "failure_reason": null,
   "limit": null,
-  "run_finished_utc": "2026-12-30T09:49:15+00:00",
+  "run_finished_utc": "2026-12-31T02:47:21+00:00",
   "yfinance_version": "1.8.0",
   "pandas_version": "3.0.5"
 }
