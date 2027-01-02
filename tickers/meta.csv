@@ -183,26 +183,26 @@ CIEN,Ciena Corporation,141751120.0,Technology,2027-01-02
 CINF,Cincinnati Financial Corporatio,153510324.0,Financial Services,2027-01-02
 CL,Colgate-Palmolive Company,794920513.0,Consumer Defensive,2027-01-02
 CLF,Cleveland-Cliffs Inc.,570584966.0,Basic Materials,2027-01-02
-CLH,"Clean Harbors, Inc.",,Industrials,2026-12-26
+CLH,"Clean Harbors, Inc.",52729841.0,Industrials,2027-01-02
 CLX,Clorox Company (The),121147396.0,Consumer Defensive,2027-01-02
-CMC,Commercial Metals Company,109977893.0,Industrials,2026-12-26
+CMC,Commercial Metals Company,109977893.0,Industrials,2027-01-02
 CMCSA,Comcast Corporation,3551006335.0,Communication Services,2027-01-02
 CME,CME Group Inc.,357933884.0,Financial Services,2027-01-02
 CMG,"Chipotle Mexican Grill, Inc.",1264975000.0,Consumer Cyclical,2027-01-02
 CMI,Cummins Inc.,137000000.0,Industrials,2027-01-02
 CMS,CMS Energy Corporation,313625618.0,Utilities,2027-01-02
 CNC,Centene Corporation,495068000.0,Healthcare,2027-01-02
-CNH,CNH Industrial N.V.,1235413682.0,Industrials,2026-12-26
-CNM,"Core & Main, Inc.",180570286.0,Industrials,2026-12-26
-CNO,"CNO Financial Group, Inc.",91349359.0,Financial Services,2026-12-26
+CNH,CNH Industrial N.V.,1235413682.0,Industrials,2027-01-02
+CNM,"Core & Main, Inc.",180570286.0,Industrials,2027-01-02
+CNO,"CNO Financial Group, Inc.",91349359.0,Financial Services,2027-01-02
 CNP,"CenterPoint Energy, Inc (Holdin",662879606.0,Utilities,2027-01-02
-CNX,CNX Resources Corporation,142861133.0,Energy,2026-12-26
+CNX,CNX Resources Corporation,142861133.0,Energy,2027-01-02
 COF,Capital One Financial Corporati,601533153.0,Financial Services,2027-01-02
 COHR,Coherent Corp.,196958669.0,Technology,2027-01-02
 COIN,"Coinbase Global, Inc.",264763418.0,Financial Services,2027-01-02
 COKE,"Coca-Cola Consolidated, Inc.",66564294.0,Consumer Defensive,2027-01-02
-COLB,"Columbia Banking System, Inc.",276317436.0,Financial Services,2026-12-26
-COLM,,50368480.0,,2026-12-26
+COLB,"Columbia Banking System, Inc.",276317436.0,Financial Services,2027-01-02
+COLM,Columbia Sportswear Company,50368480.0,Consumer Cyclical,2027-01-02
 COO,"The Cooper Companies, Inc.",187228995.0,Healthcare,2027-01-02
 COP,ConocoPhillips,1182335057.0,Energy,2027-01-02
 COR,"Cencora, Inc.",190379777.0,Healthcare,2027-01-02
@@ -681,29 +681,29 @@ PANW,"Palo Alto Networks, Inc.",821000000.0,Technology,2027-01-02
 PATH,"UiPath, Inc.",524400888.0,Technology,2027-01-02
 PAYC,"Paycom Software, Inc.",45034789.0,Technology,2026-12-29
 PAYX,"Paychex, Inc.",355980473.0,Technology,2027-01-02
-PB,"Prosperity Bancshares, Inc.",,Financial Services,2026-12-26
-PBF,PBF Energy Inc.,,Energy,2026-12-26
+PB,"Prosperity Bancshares, Inc.",119709312.0,Financial Services,2027-01-02
+PBF,PBF Energy Inc.,121325133.0,Energy,2027-01-02
 PCAR,PACCAR Inc.,526505329.0,Industrials,2027-01-02
 PCG,Pacific Gas & Electric Co.,2202429703.0,Utilities,2027-01-02
-PCTY,Paylocity Holding Corporation,51963311.0,Technology,2026-12-26
+PCTY,Paylocity Holding Corporation,51963311.0,Technology,2027-01-02
 PDD,PDD Holdings Inc.,1423396462.0,Consumer Cyclical,2026-12-29
 PEG,Public Service Enterprise Group,498515417.0,Utilities,2027-01-02
-PEGA,Pegasystems Inc.,163663545.0,Technology,2026-12-26
-PEN,"Penumbra, Inc.",39414385.0,Healthcare,2026-12-26
+PEGA,Pegasystems Inc.,163663545.0,Technology,2027-01-02
+PEN,"Penumbra, Inc.",39414385.0,Healthcare,2027-01-02
 PEP,"Pepsico, Inc.",1362741092.0,Consumer Defensive,2027-01-02
 PFE,"Pfizer, Inc.",5699853733.0,Healthcare,2027-01-02
 PFG,Principal Financial Group Inc,212376467.0,Financial Services,2027-01-02
-PFGC,Performance Food Group Company,157784532.0,Consumer Defensive,2026-12-26
+PFGC,Performance Food Group Company,157784532.0,Consumer Defensive,2027-01-02
 PG,Procter & Gamble Company (The),2317783143.0,Consumer Defensive,2027-01-02
 PGR,Progressive Corporation (The),577300000.0,Financial Services,2027-01-02
 PH,Parker-Hannifin Corporation,126096795.0,Industrials,2027-01-02
 PHM,"PulteGroup, Inc.",184086754.0,Consumer Cyclical,2027-01-02
-PII,Polaris Inc.,56925967.0,Consumer Cyclical,2026-12-26
-PINS,"Pinterest, Inc.",573507840.0,Communication Services,2026-12-26
-PK,Park Hotels & Resorts Inc.,202082128.0,Real Estate,2026-12-26
+PII,Polaris Inc.,56925967.0,Consumer Cyclical,2027-01-02
+PINS,"Pinterest, Inc.",573507840.0,Communication Services,2027-01-02
+PK,Park Hotels & Resorts Inc.,202082128.0,Real Estate,2027-01-02
 PKG,Packaging Corporation of Americ,89094661.0,Consumer Cyclical,2027-01-02
 PLD,"Prologis, Inc.",950513000.0,Real Estate,2027-01-02
-PLNT,"Planet Fitness, Inc.",74252489.0,Consumer Cyclical,2026-12-26
+PLNT,"Planet Fitness, Inc.",74252489.0,Consumer Cyclical,2027-01-02
 PLTR,Palantir Technologies Inc.,2409497474.0,Technology,2027-01-02
 PM,Philip Morris International Inc,1558655629.0,Consumer Defensive,2027-01-02
 PNC,"PNC Financial Services Group, I",396778009.0,Financial Services,2027-01-02
